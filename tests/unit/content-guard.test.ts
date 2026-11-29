@@ -76,3 +76,26 @@ test('skips the text pass for binary content but still checks its hash', () => {
     { path: 'x.bin', reason: 'is a private file' },
   ]);
 });
+
+test('flags a file whose path contains a private pattern, case-insensitively', () => {
+  const hits = checkContent([file('docs/Secret-Thing/notes.md', 'clean')], {
+    patterns: ['unrelated', 'secret-thing'],
+    sha256: [],
+  });
+  expect(hits).toEqual([
+    {
+      path: 'docs/Secret-Thing/notes.md',
+      reason: 'path matches private pattern #2',
+    },
+  ]);
+});
+
+test('checks the path of a binary file too', () => {
+  const hits = checkContent(
+    [{ path: 'img/secret-thing.png', bytes: Buffer.from([0, 1, 2]) }],
+    { patterns: ['secret-thing'], sha256: [] },
+  );
+  expect(hits).toEqual([
+    { path: 'img/secret-thing.png', reason: 'path matches private pattern #1' },
+  ]);
+});

@@ -14,12 +14,22 @@ import { fileURLToPath } from 'node:url';
  */
 
 /**
+ * @param {string} text
+ * @param {string[]} patterns
+ * @returns {number} zero-based index of the first matching pattern, or -1
+ */
+function findPattern(text, patterns) {
+  const lower = text.toLowerCase();
+  return patterns.findIndex((p) => p !== '' && lower.includes(p.toLowerCase()));
+}
+
+/**
  * @param {GuardFile[]} files
  * @param {GuardRules} rules
  * @returns {GuardHit[]}
  */
 export function checkContent(files, rules) {
-  const patterns = rules.patterns.map((p) => p.toLowerCase());
+  const { patterns } = rules;
   const hashes = new Set(rules.sha256.map((h) => h.toLowerCase()));
   /** @type {GuardHit[]} */
   const hits = [];
@@ -29,11 +39,18 @@ export function checkContent(files, rules) {
       hits.push({ path, reason: 'is a private file' });
       continue;
     }
+    const pathIndex = findPattern(path, patterns);
+    if (pathIndex !== -1) {
+      hits.push({
+        path,
+        reason: `path matches private pattern #${pathIndex + 1}`,
+      });
+      continue;
+    }
     // Binary content (any NUL byte) is only checked by hash. Text is matched
     // as UTF-8, so a pattern encoded as UTF-16 is not detected.
     if (bytes.includes(0)) continue;
-    const text = bytes.toString('utf8').toLowerCase();
-    const index = patterns.findIndex((p) => p !== '' && text.includes(p));
+    const index = findPattern(bytes.toString('utf8'), patterns);
     if (index !== -1) {
       hits.push({ path, reason: `matches private pattern #${index + 1}` });
     }
@@ -108,7 +125,31 @@ function readStagedFiles() {
   return files;
 }
 
-function main() {
+/**
+ * Checks a commit message file. Prints only the pattern number.
+ * @param {GuardRules} rules
+ * @param {string} messagePath
+ * @returns {number}
+ */
+function checkMessageFile(rules, messagePath) {
+  /** @type {string} */
+  let text;
+  try {
+    text = readFileSync(messagePath, 'utf8');
+  } catch {
+    console.error('content guard: cannot read the commit message');
+    return 1;
+  }
+  const index = findPattern(text, rules.patterns);
+  if (index === -1) return 0;
+  console.error(
+    `content guard: commit message matches private pattern #${index + 1}`,
+  );
+  return 1;
+}
+
+/** @param {string[]} args */
+function main(args) {
   const rulesPath = process.env.CONTENT_GUARD_RULES;
   if (!rulesPath || !existsSync(rulesPath)) {
     console.log('content guard: no rules file, skipping');
@@ -118,6 +159,10 @@ function main() {
   if (!rules) {
     console.error('content guard: rules file is invalid');
     return 1;
+  }
+  const messageFlag = args.indexOf('--message');
+  if (messageFlag !== -1) {
+    return checkMessageFile(rules, args[messageFlag + 1] ?? '');
   }
   const files = readStagedFiles();
   if ('noIndex' in files) {
@@ -138,5 +183,5 @@ function main() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.exit(main());
+  process.exit(main(process.argv.slice(2)));
 }

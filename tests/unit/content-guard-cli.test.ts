@@ -141,3 +141,44 @@ test('exits 1 with a fixed line when run outside a git repository', () => {
     rmSync(plain, { recursive: true, force: true });
   }
 });
+
+const runMessage = (messageFile: string, rules?: string | null) => {
+  const env = isolatedEnv();
+  if (rules) env.CONTENT_GUARD_RULES = rules;
+  return spawnSync('node', [script, '--message', messageFile], {
+    cwd: dir,
+    env,
+    encoding: 'utf8',
+  });
+};
+
+test('message mode skips with exit 0 when no rules file is configured', () => {
+  const message = join(dir, 'MSG');
+  writeFileSync(message, `about ${SECRET}`);
+  const r = runMessage(message);
+  expect(r.status).toBe(0);
+  expect(r.stdout).toContain('content guard: no rules file, skipping');
+});
+
+test('message mode refuses a matching message without printing it', () => {
+  const message = join(dir, 'MSG');
+  writeFileSync(message, `feat: about ${SECRET}\n`);
+  const r = runMessage(message, rulesPath);
+  expect(r.status).toBe(1);
+  expect(r.stderr.trim()).toBe(
+    'content guard: commit message matches private pattern #1',
+  );
+  expect(r.stderr + r.stdout).not.toContain(SECRET);
+});
+
+test('message mode passes a clean message', () => {
+  const message = join(dir, 'MSG');
+  writeFileSync(message, 'feat: add a thing\n');
+  expect(runMessage(message, rulesPath).status).toBe(0);
+});
+
+test('message mode exits 1 with a fixed line when the message cannot be read', () => {
+  const r = runMessage(join(dir, 'missing-message'), rulesPath);
+  expect(r.status).toBe(1);
+  expect(r.stderr.trim()).toBe('content guard: cannot read the commit message');
+});

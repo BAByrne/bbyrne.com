@@ -5,6 +5,9 @@ commit-msg:
   commands:
     commitlint:
       run: pnpm exec commitlint --edit {1}
+    content-guard:
+      # Same private rules as the pre-commit check, applied to the message.
+      run: CONTENT_GUARD_RULES="${CONTENT_GUARD_RULES:-$HOME/.config/bbyrne.com/content-guard-rules.json}" node scripts/content-guard.mjs --message {1}
 
 pre-commit:
   parallel: true
