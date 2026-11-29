@@ -73,16 +73,22 @@ function loadRules(rulesPath) {
 /**
  * Reads staged files from the git index. Fails closed: a staged entry that
  * cannot be read stops the commit, naming only its path.
- * @returns {GuardFile[] | { unreadable: string }}
+ * @returns {GuardFile[] | { unreadable: string } | { noIndex: true }}
  */
 function readStagedFiles() {
-  const names = execFileSync(
-    'git',
-    ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'],
-    { encoding: 'utf8' },
-  )
-    .split('\0')
-    .filter(Boolean);
+  /** @type {string[]} */
+  let names;
+  try {
+    names = execFileSync(
+      'git',
+      ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    )
+      .split('\0')
+      .filter(Boolean);
+  } catch {
+    return { noIndex: true };
+  }
   /** @type {GuardFile[]} */
   const files = [];
   for (const path of names) {
@@ -113,6 +119,10 @@ function main() {
     return 1;
   }
   const files = readStagedFiles();
+  if ('noIndex' in files) {
+    console.error('content guard: cannot read the git index');
+    return 1;
+  }
   if ('unreadable' in files) {
     console.error(
       `content guard: cannot read ${files.unreadable} from the index`,

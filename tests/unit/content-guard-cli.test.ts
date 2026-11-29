@@ -10,12 +10,27 @@ const SECRET = 'neutral secret phrase';
 let dir: string;
 let rulesPath: string;
 
-const git = (...args: string[]) =>
-  spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+// Child processes must never see the caller's git environment: under a git
+// hook, GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE would point at the real repo.
+// Global and system config are disabled too (no stray hooksPath or signing).
+const isolatedEnv = (): NodeJS.ProcessEnv => {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('GIT_')) delete env[key];
+  }
+  delete env.CONTENT_GUARD_RULES;
+  env.GIT_CONFIG_GLOBAL = '/dev/null';
+  env.GIT_CONFIG_NOSYSTEM = '1';
+  return env;
+};
+
+const gitIn = (cwd: string, ...args: string[]) =>
+  spawnSync('git', args, { cwd, env: isolatedEnv(), encoding: 'utf8' });
+
+const git = (...args: string[]) => gitIn(dir, ...args);
 
 const runGuard = (rules?: string | null) => {
-  const env: NodeJS.ProcessEnv = { ...process.env };
-  delete env.CONTENT_GUARD_RULES;
+  const env = isolatedEnv();
   if (rules) env.CONTENT_GUARD_RULES = rules;
   return spawnSync('node', [script], { cwd: dir, env, encoding: 'utf8' });
 };
@@ -98,8 +113,7 @@ test.each([
 
 test('exits 1 with a fixed line naming only the path when a staged entry cannot be read', () => {
   mkdirSync(join(dir, 'sub'));
-  const sub = (...args: string[]) =>
-    spawnSync('git', args, { cwd: join(dir, 'sub'), encoding: 'utf8' });
+  const sub = (...args: string[]) => gitIn(join(dir, 'sub'), ...args);
   sub('init', '-q');
   sub('config', 'user.name', 'Guard Test');
   sub('config', 'user.email', 'guard@example.invalid');
@@ -111,4 +125,19 @@ test('exits 1 with a fixed line naming only the path when a staged entry cannot 
   const r = runGuard(rulesPath);
   expect(r.status).toBe(1);
   expect(r.stderr.trim()).toBe('content guard: cannot read sub from the index');
+});
+
+test('exits 1 with a fixed line when run outside a git repository', () => {
+  const plain = mkdtempSync(join(tmpdir(), 'content-guard-plain-'));
+  try {
+    const r = spawnSync('node', [script], {
+      cwd: plain,
+      env: { ...isolatedEnv(), CONTENT_GUARD_RULES: rulesPath },
+      encoding: 'utf8',
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr.trim()).toBe('content guard: cannot read the git index');
+  } finally {
+    rmSync(plain, { recursive: true, force: true });
+  }
 });
