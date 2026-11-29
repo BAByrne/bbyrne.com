@@ -10,5 +10,9 @@ test('home shows the name as the only h1', () => {
 
 test('home says the new site is in progress', () => {
   render(<Home />);
-  expect(screen.getByText('Senior front-end & full-stack engineer. New site in progress.')).toBeVisible();
+  expect(
+    screen.getByText(
+      'Senior front-end & full-stack engineer. New site in progress.',
+    ),
+  ).toBeVisible();
 });

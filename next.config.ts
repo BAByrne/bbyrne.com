@@ -1,9 +1,9 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  output: "export",
+  output: 'export',
   trailingSlash: true,
-  basePath: process.env.PAGES_BASE_PATH || "",
+  basePath: process.env.PAGES_BASE_PATH || '',
 };
 
 export default nextConfig;
