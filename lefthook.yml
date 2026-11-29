@@ -1,0 +1,28 @@
+# Git hooks. Installed by `pnpm install` through the `prepare` script.
+# Never bypass with --no-verify; fix the cause instead.
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,json,css,md,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    eslint:
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx}'
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    content-guard:
+      # The private rules live outside the repo. Without the file the guard
+      # prints a skip message and passes.
+      run: CONTENT_GUARD_RULES="${CONTENT_GUARD_RULES:-$HOME/.config/bbyrne.com/content-guard-rules.json}" node scripts/content-guard.mjs
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    test:
+      run: pnpm test
