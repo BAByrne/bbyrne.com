@@ -1,0 +1,123 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # configure-pages reads the Pages settings to find the base path.
+      pages: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          install: false
+          node-version-file: 'false'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Build
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: pnpm build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: out/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Check the live site
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          node --input-type=module - <<'SCRIPT'
+          const pageUrl = process.env.PAGE_URL;
+          if (!pageUrl) throw new Error('No page_url from the deploy job.');
+
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+          // The CDN can take a few seconds to serve a new deployment.
+          async function fetchOk(url, attempts = 10) {
+            let last = 'no attempt';
+            for (let i = 1; i <= attempts; i++) {
+              try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (res.status === 200) return res;
+                last = `HTTP ${res.status}`;
+              } catch (err) {
+                last = String(err);
+              }
+              console.log(`Attempt ${i}/${attempts} for ${url}: ${last}`);
+              await sleep(6000);
+            }
+            throw new Error(`${url} never returned HTTP 200 (last: ${last})`);
+          }
+
+          const html = await (await fetchOk(pageUrl)).text();
+          if (!html.includes('Brian Byrne')) {
+            throw new Error(`${pageUrl} does not contain "Brian Byrne".`);
+          }
+          console.log(`OK: ${pageUrl} returned 200 and contains "Brian Byrne".`);
+
+          const match = html.match(
+            /<script[^>]*\ssrc=["']([^"']*_next\/static[^"']*)["']/,
+          );
+          if (!match) throw new Error('No _next/static script tag found in the page.');
+
+          // Resolves absolute, root-relative and relative URLs against the page.
+          const scriptUrl = new URL(match[1], pageUrl).href;
+          await fetchOk(scriptUrl);
+          console.log(`OK: ${scriptUrl} returned 200.`);
+          SCRIPT
