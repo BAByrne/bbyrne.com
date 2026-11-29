@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     // Local scratch and dependencies:
     '.superpowers/**',
+    'test-results/**',
+    'playwright-report/**',
     'node_modules/**',
   ]),
 ]);

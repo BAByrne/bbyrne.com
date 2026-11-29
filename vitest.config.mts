@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
+    exclude: ['tests/e2e/**', 'node_modules/**'],
     projects: [
       {
         extends: true,

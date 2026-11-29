@@ -6,3 +6,5 @@ pnpm-lock.yaml
 docs/
 coverage/
 next-env.d.ts
+test-results/
+playwright-report/
