@@ -28,6 +28,9 @@ export function checkContent(files, rules) {
       hits.push({ path, reason: 'is a private file' });
       continue;
     }
+    // Binary content (any NUL byte) is only checked by hash. Text is matched
+    // as UTF-8, so a pattern encoded as UTF-16 is not detected.
+    if (bytes.includes(0)) continue;
     const text = bytes.toString('utf8').toLowerCase();
     const index = patterns.findIndex((p) => p !== '' && text.includes(p));
     if (index !== -1) {
@@ -37,7 +40,41 @@ export function checkContent(files, rules) {
   return hits;
 }
 
-/** @returns {GuardFile[]} staged files, read from the git index */
+/**
+ * @param {unknown} value
+ * @returns {value is GuardRules}
+ */
+function isRules(value) {
+  const isStrings = (/** @type {unknown} */ list) =>
+    Array.isArray(list) && list.every((item) => typeof item === 'string');
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    isStrings(/** @type {any} */ (value).patterns) &&
+    isStrings(/** @type {any} */ (value).sha256)
+  );
+}
+
+/**
+ * Reads the rules file. Returns null for any failure so that no error text,
+ * which could echo file content, is ever printed.
+ * @param {string} rulesPath
+ * @returns {GuardRules | null}
+ */
+function loadRules(rulesPath) {
+  try {
+    const rules = JSON.parse(readFileSync(rulesPath, 'utf8'));
+    return isRules(rules) ? rules : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads staged files from the git index. Fails closed: a staged entry that
+ * cannot be read stops the commit, naming only its path.
+ * @returns {GuardFile[] | { unreadable: string }}
+ */
 function readStagedFiles() {
   const names = execFileSync(
     'git',
@@ -46,12 +83,22 @@ function readStagedFiles() {
   )
     .split('\0')
     .filter(Boolean);
-  return names.map((path) => ({
-    path,
-    bytes: execFileSync('git', ['show', `:${path}`], {
-      maxBuffer: 256 * 1024 * 1024,
-    }),
-  }));
+  /** @type {GuardFile[]} */
+  const files = [];
+  for (const path of names) {
+    try {
+      files.push({
+        path,
+        bytes: execFileSync('git', ['show', `:${path}`], {
+          maxBuffer: 256 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }),
+      });
+    } catch {
+      return { unreadable: path };
+    }
+  }
+  return files;
 }
 
 function main() {
@@ -60,9 +107,19 @@ function main() {
     console.log('content guard: no rules file, skipping');
     return 0;
   }
-  /** @type {GuardRules} */
-  const rules = JSON.parse(readFileSync(rulesPath, 'utf8'));
-  const hits = checkContent(readStagedFiles(), rules);
+  const rules = loadRules(rulesPath);
+  if (!rules) {
+    console.error('content guard: rules file is invalid');
+    return 1;
+  }
+  const files = readStagedFiles();
+  if ('unreadable' in files) {
+    console.error(
+      `content guard: cannot read ${files.unreadable} from the index`,
+    );
+    return 1;
+  }
+  const hits = checkContent(files, rules);
   for (const { path, reason } of hits) {
     console.error(`content guard: ${path} ${reason}`);
   }
