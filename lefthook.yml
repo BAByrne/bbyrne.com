@@ -10,10 +10,10 @@ pre-commit:
   parallel: true
   commands:
     prettier:
-      glob: '*.{js,jsx,mjs,cjs,ts,tsx,json,css,md,yml,yaml}'
+      glob: '*.{js,jsx,mjs,cjs,ts,mts,cts,tsx,json,css,md,yml,yaml}'
       run: pnpm exec prettier --check {staged_files}
     eslint:
-      glob: '*.{js,jsx,mjs,cjs,ts,tsx}'
+      glob: '*.{js,jsx,mjs,cjs,ts,mts,cts,tsx}'
       run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
     content-guard:
       # The private rules live outside the repo. Without the file the guard
