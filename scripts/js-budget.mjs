@@ -1,3 +1,4 @@
+// @ts-check
 // Fails the build when the JavaScript a page loads grows past a cap. Sizes are
 // gzip bytes of every same-origin <script src> in the exported HTML.
 // Env overrides, used by tests: JS_BUDGET_OUT_DIR (default out) and
@@ -14,7 +15,7 @@ import { gzipSync } from 'node:zlib';
  * @returns {string | null} absolute file path, or null for a foreign script
  */
 function resolveScript(outDir, htmlPath, src) {
-  const url = src.trim().split(/[?#]/)[0];
+  const url = src.trim().split(/[?#]/)[0] ?? '';
   if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) return null;
   const root = resolve(outDir);
   if (url.startsWith('/')) {
@@ -60,6 +61,9 @@ export function measurePage(outDir, htmlPath) {
     const file = resolveScript(outDir, htmlPath, src);
     if (file) files.add(file);
   }
+  if (files.size === 0) {
+    throw new Error(`js budget: no scripts found in ${htmlPath}`);
+  }
   let total = 0;
   for (const file of files) total += gzipSync(readFileSync(file)).length;
   return total;
@@ -86,17 +90,22 @@ function main() {
   const configPath = process.env.JS_BUDGET_CONFIG || 'budget.json';
   try {
     const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    const pages = config?.pages ?? [];
     if (
       typeof config?.capBytes !== 'number' ||
-      !Array.isArray(config.pages) ||
-      !config.pages.every((/** @type {unknown} */ p) => typeof p === 'string')
+      !Array.isArray(pages) ||
+      !pages.every((/** @type {unknown} */ p) => typeof p === 'string')
     ) {
       console.error('js budget: budget config is invalid');
       return 1;
     }
+    if (pages.length === 0) {
+      console.error('js budget: no pages configured');
+      return 1;
+    }
     /** @type {Record<string, number>} */
     const sizes = {};
-    for (const page of config.pages) sizes[page] = measurePage(outDir, page);
+    for (const page of pages) sizes[page] = measurePage(outDir, page);
     const results = checkBudget(sizes, config.capBytes);
     for (const { page, bytes, over } of results) {
       console.log(

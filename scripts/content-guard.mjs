@@ -1,3 +1,4 @@
+// @ts-check
 // Stops private material being committed. Rules live outside the repo; the
 // file named by CONTENT_GUARD_RULES holds { "patterns": [], "sha256": [] }.
 // Hits name a pattern by number, never by value, so output cannot leak it.

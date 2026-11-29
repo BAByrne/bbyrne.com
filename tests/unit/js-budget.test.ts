@@ -115,3 +115,36 @@ test('the budget script exits 1 with a fixed message on a missing script', () =>
     'js budget: script not found: /_next/gone.js',
   );
 });
+
+test('fails when a page has no countable scripts', () => {
+  const dir = fixture(
+    `<script>inline()</script><script src="https://example.com/x.js"></script>`,
+    {},
+  );
+  expect(() => measurePage(dir, 'index.html')).toThrow(
+    'js budget: no scripts found in index.html',
+  );
+});
+
+test('the budget script exits 1 with a fixed message when a page has no scripts', () => {
+  const dir = fixture(`<p>no scripts</p>`, {});
+  const result = runBudget(dir, 100000);
+  expect(result.status).toBe(1);
+  expect(result.stderr.trim()).toBe(
+    'js budget: no scripts found in index.html',
+  );
+});
+
+test('the budget script exits 1 with a fixed message when no pages are configured', () => {
+  const dir = fixture(`<script src="/_next/a.js"></script>`, {
+    '_next/a.js': a,
+  });
+  const config = join(dir, 'budget.json');
+  writeFileSync(config, JSON.stringify({ capBytes: 100000, pages: [] }));
+  const result = spawnSync(process.execPath, [script], {
+    encoding: 'utf8',
+    env: { ...process.env, JS_BUDGET_OUT_DIR: dir, JS_BUDGET_CONFIG: config },
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr.trim()).toBe('js budget: no pages configured');
+});
