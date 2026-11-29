@@ -73,7 +73,7 @@ jobs:
         env:
           # Chrome's sandbox can fail to start on CI runners. Set through the
           # environment so local runs and thresholds are not affected.
-          LHCI_COLLECT__SETTINGS__CHROME_FLAGS: --no-sandbox
+          LHCI_SETTINGS__CHROME_FLAGS: --no-sandbox
         run: pnpm lighthouse
 
       - name: Upload Playwright report
