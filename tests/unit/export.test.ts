@@ -10,3 +10,12 @@ test('not-found page links back to the home page', () => {
   expect(html).toContain('Page not found');
   expect(html).toMatch(/<a[^>]+href="\/"/);
 });
+
+test('home page declares an icon that exists in the export', () => {
+  const html = readFileSync('out/index.html', 'utf8');
+  const link = html.match(/<link\b[^>]*\brel="icon"[^>]*>/)?.[0];
+  expect(link).toBeDefined();
+  const href = /\bhref="([^"?#]+)/.exec(link ?? '')?.[1];
+  expect(href).toBeDefined();
+  expect(existsSync(`out${href}`)).toBe(true);
+});
