@@ -20,6 +20,7 @@ const eslintConfig = defineConfig([
     '.superpowers/**',
     'test-results/**',
     'playwright-report/**',
+    '.lighthouseci/**',
     'node_modules/**',
   ]),
 ]);

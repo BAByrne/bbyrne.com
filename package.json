@@ -18,7 +18,8 @@
     "prepare": "lefthook install",
     "test:e2e": "playwright test",
     "test:e2e:chrome": "PW_CHANNEL=chrome playwright test",
-    "budget": "node scripts/js-budget.mjs"
+    "budget": "node scripts/js-budget.mjs",
+    "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -29,6 +30,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
