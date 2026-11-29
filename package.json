@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "lint": "eslint --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
@@ -18,6 +17,7 @@
     "prepare": "lefthook install",
     "test:e2e": "playwright test",
     "test:e2e:chrome": "PW_CHANNEL=chrome playwright test",
+    "preview": "serve out --listen 4173 --no-clipboard",
     "budget": "node scripts/js-budget.mjs",
     "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json"
   },

@@ -20,11 +20,14 @@ Being built in five stages, each from a written plan and merged through a review
 - `pnpm dev`: run the site locally
 - `pnpm test`: run the unit tests
 - `pnpm build`: build the static site into `out/`
+- `pnpm preview`: serve the built site locally
+- `pnpm lint`: lint the code
+- `pnpm typecheck`: type-check the code
 - `pnpm test:e2e`: run the browser tests against `out/`
 - `pnpm budget`: check the JavaScript size budget against `out/`
 - `pnpm lighthouse`: run Lighthouse against `out/`
 
-Run `pnpm build` before the last three.
+Run `pnpm build` before `pnpm preview` and the last three.
 
 ## Licence
 

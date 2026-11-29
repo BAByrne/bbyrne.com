@@ -7,7 +7,7 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173' },
+  use: { baseURL: 'http://localhost:4173', trace: 'on-first-retry' },
   // Plain static files from the export, with directory indexes and no
   // single-page-app fallback. Run `pnpm build` first.
   webServer: {
