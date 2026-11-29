@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "prepare": "lefthook install",
     "test:e2e": "playwright test",
-    "test:e2e:chrome": "PW_CHANNEL=chrome playwright test"
+    "test:e2e:chrome": "PW_CHANNEL=chrome playwright test",
+    "budget": "node scripts/js-budget.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
