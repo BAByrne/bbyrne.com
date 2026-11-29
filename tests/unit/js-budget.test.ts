@@ -51,6 +51,16 @@ test('measures the gzip size of same-origin scripts only', () => {
   expect(measurePage(dir, 'index.html')).toBe(gz(a) + gz(b));
 });
 
+test('skips nomodule scripts, which modern browsers never download', () => {
+  const dir = fixture(
+    `<script src="/_next/a.js" async></script>
+     <script src="/_next/b.js" noModule=""></script>
+     <script nomodule src="/_next/c.js"></script>`,
+    { '_next/a.js': a, '_next/b.js': b, '_next/c.js': b },
+  );
+  expect(measurePage(dir, 'index.html')).toBe(gz(a));
+});
+
 test('counts a script referenced twice once', () => {
   const dir = fixture(
     `<script src="/_next/a.js"></script><script src="/_next/a.js"></script>`,

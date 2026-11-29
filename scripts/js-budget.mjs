@@ -41,8 +41,9 @@ function isInside(root, file) {
 }
 
 /**
- * Total gzip bytes of every same-origin script the HTML file references. Each
- * distinct file counts once. A referenced local script that is missing throws.
+ * Total gzip bytes of every same-origin script the page loads in a modern
+ * browser (nomodule scripts excluded). Each distinct file counts once. A
+ * referenced local script that is missing throws.
  * @param {string} outDir
  * @param {string} htmlPath
  * @returns {number}
@@ -52,6 +53,7 @@ export function measurePage(outDir, htmlPath) {
   /** @type {Set<string>} */
   const files = new Set();
   for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
+    if (/\bnomodule\b/i.test(tag)) continue;
     const match = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
     const src = match && (match[1] ?? match[2] ?? match[3]);
     if (!src) continue;
