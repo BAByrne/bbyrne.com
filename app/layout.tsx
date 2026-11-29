@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Create Next App",
+  title: "Brian Byrne — Senior front-end & full-stack engineer",
+  description: "Portfolio of Brian Byrne, senior front-end and full-stack engineer.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
