@@ -2,6 +2,10 @@
 
 The portfolio site of Brian Byrne, senior front-end and full-stack engineer.
 
+## Live site
+
+The site is at <https://babyrne.github.io/bbyrne.com/>.
+
 ## Status
 
 Being built in five stages, each from a written plan and merged through a reviewed pull request.
@@ -10,6 +14,17 @@ Being built in five stages, each from a written plan and merged through a review
 
 - [Design spec](docs/superpowers/specs/2026-11-29-portfolio-site-design.md): what the site is, why, and the alternatives considered
 - [Stage plans](docs/superpowers/plans/): one test-first plan per stage
+
+## Commands
+
+- `pnpm dev`: run the site locally
+- `pnpm test`: run the unit tests
+- `pnpm build`: build the static site into `out/`
+- `pnpm test:e2e`: run the browser tests against `out/`
+- `pnpm budget`: check the JavaScript size budget against `out/`
+- `pnpm lighthouse`: run Lighthouse against `out/`
+
+Run `pnpm build` before the last three.
 
 ## Licence
 
