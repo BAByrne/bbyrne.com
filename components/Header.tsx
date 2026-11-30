@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { site } from '../content/site';
+import { withBasePath } from '../lib/base-path';
 import { LinkButton } from './Button';
 import { DownloadIcon } from './icons';
 import { MobileMenu } from './MobileMenu';
@@ -16,11 +17,17 @@ export function Header() {
           </span>
           <span>{site.name}</span>
         </Link>
+        {/* Plain anchors, not next/link: native fragment navigation moves the
+            keyboard focus starting point to the section. */}
         <nav aria-label={site.navLabel} className={styles.nav}>
           {site.nav.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.navLink}>
+            <a
+              key={item.href}
+              href={withBasePath(item.href)}
+              className={styles.navLink}
+            >
               {item.label}
-            </Link>
+            </a>
           ))}
         </nav>
         <div className={styles.actions}>

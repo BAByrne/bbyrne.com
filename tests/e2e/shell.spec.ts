@@ -93,6 +93,37 @@ test('mobile: the menu opens, closes on Escape, and closes on a link', async ({
   await expect(page).toHaveURL(/#contact$/);
 });
 
+// Native fragment navigation moves the sequential focus starting point to the
+// target, so the next Tab lands in the footer rather than back in the header.
+test('desktop: Enter on a section link moves keyboard focus there', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const contact = desktopNav(page).getByRole('link', { name: 'Contact' });
+  await hydrated(contact);
+  await contact.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#contact$/);
+  await page.keyboard.press('Tab');
+  await expect(footer(page).locator(':focus')).toHaveCount(1);
+});
+
+test('mobile: Enter on a menu link moves keyboard focus there', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  await openMenu(page);
+  const nav = await menuNav(page);
+  await nav.getByRole('link', { name: 'Contact' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#contact$/);
+  await page.keyboard.press('Tab');
+  await expect(footer(page).locator(':focus')).toHaveCount(1);
+});
+
 test('no horizontal scroll at 320px with the menu open', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');

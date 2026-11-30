@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { NavItem } from '../content/site';
+import { withBasePath } from '../lib/base-path';
 import { MenuIcon } from './icons';
 import styles from './MobileMenu.module.css';
 
@@ -43,15 +43,17 @@ export function MobileMenu({ items, label, navLabel }: Props) {
         className={styles.nav}
         data-open={open ? '' : undefined}
       >
+        {/* Plain anchors, not next/link: native fragment navigation moves the
+            keyboard focus starting point to the section. */}
         {items.map((item) => (
-          <Link
+          <a
             key={item.href}
-            href={item.href}
+            href={withBasePath(item.href)}
             className={styles.link}
             onClick={() => setOpen(false)}
           >
             {item.label}
-          </Link>
+          </a>
         ))}
       </nav>
     </>
