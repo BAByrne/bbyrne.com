@@ -13,6 +13,7 @@ Being built in five stages, each from a written plan and merged through a review
 ## How it is being built
 
 - [Design spec](docs/superpowers/specs/2026-11-29-portfolio-site-design.md): what the site is, why, and the alternatives considered
+- [Design system](docs/design.md): tokens, theme behaviour, layout and components
 - [Stage plans](docs/superpowers/plans/): one test-first plan per stage
 
 ## Commands
