@@ -19,6 +19,8 @@
     "test:e2e:chrome": "PW_CHANNEL=chrome playwright test",
     "preview": "serve out --listen 4173 --no-clipboard",
     "budget": "node scripts/js-budget.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test:base-path": "PAGES_BASE_PATH=/bbyrne.com next build && node scripts/check-links.mjs /bbyrne.com",
     "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json"
   },
   "dependencies": {
