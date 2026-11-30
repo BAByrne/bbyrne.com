@@ -27,14 +27,14 @@ export const images = {
     sizes: '88px',
     alt: 'Brian Byrne',
   },
-  businessInsider: {
-    id: 'businessInsider',
-    file: 'business-insider-cite-check.webp',
-    width: 600,
-    height: 364,
-    widths: [300, 600],
-    sizes: '300px',
-    alt: 'Business Insider article, with a screenshot of a Cite Check Report showing citation counts and red flags',
+  citeCheck: {
+    id: 'citeCheck',
+    file: 'cite-check-report-screenshot.webp',
+    width: 1600,
+    height: 972,
+    widths: [800, 1600],
+    sizes: '(max-width: 899px) 100vw, 480px',
+    alt: 'Clearbrief Cite Check Report: an overview of the checked document, citation counts, and lists of corrected and ignored red flags.',
   },
 } as const satisfies Record<string, SiteImage>;
 

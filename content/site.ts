@@ -81,10 +81,6 @@ export const site = {
     heading: 'Selected work',
     kicker: 'problem → build → outcome',
     rows: { problem: 'Problem', built: 'Built', outcome: 'Outcome' },
-    businessInsider: {
-      href: 'https://www.businessinsider.com/lawyers-legal-tech-companies-fight-ai-chatgpt-hallucinations-2025-12',
-      caption: 'Source: Business Insider',
-    },
   },
   impact: { heading: 'Impact, by the numbers' },
   about: {

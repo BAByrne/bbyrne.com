@@ -74,8 +74,10 @@ describe('content rules', () => {
     }
   });
 
-  it('links the Business Insider source', () => {
-    expect(site.work.businessInsider.href).toMatch(
+  it('links the Business Insider source from the featured project', () => {
+    const featured = projects.find((p) => p.layout === 'featured')!;
+    expect(featured.links).toHaveLength(1);
+    expect(featured.links[0]!.href).toMatch(
       /^https:\/\/www\.businessinsider\.com\//,
     );
   });

@@ -13,29 +13,26 @@ const sources = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('source'));
 
 test('renders AVIF before WebP with w descriptors and the base path', () => {
-  const { container } = render(<Picture image={images.businessInsider} />);
+  const { container } = render(<Picture image={images.citeCheck} />);
   const [avif, webp] = sources(container);
   expect(avif).toHaveAttribute('type', 'image/avif');
   expect(avif).toHaveAttribute(
     'srcset',
-    '/bbyrne.com/images/businessInsider-300.avif 300w, /bbyrne.com/images/businessInsider-600.avif 600w',
+    '/bbyrne.com/images/citeCheck-800.avif 800w, /bbyrne.com/images/citeCheck-1600.avif 1600w',
   );
-  expect(avif).toHaveAttribute('sizes', '300px');
+  expect(avif).toHaveAttribute('sizes', '(max-width: 899px) 100vw, 480px');
   expect(webp).toHaveAttribute('type', 'image/webp');
 });
 
 test('the img carries size, alt and loading hints', () => {
-  const { container } = render(<Picture image={images.businessInsider} />);
+  const { container } = render(<Picture image={images.citeCheck} />);
   const img = container.querySelector('img');
-  expect(img).toHaveAttribute('width', '600');
-  expect(img).toHaveAttribute('height', '364');
-  expect(img).toHaveAttribute('alt', images.businessInsider.alt);
+  expect(img).toHaveAttribute('width', '1600');
+  expect(img).toHaveAttribute('height', '972');
+  expect(img).toHaveAttribute('alt', images.citeCheck.alt);
   expect(img).toHaveAttribute('loading', 'lazy');
   expect(img).toHaveAttribute('decoding', 'async');
-  expect(img).toHaveAttribute(
-    'src',
-    '/bbyrne.com/images/businessInsider-300.webp',
-  );
+  expect(img).toHaveAttribute('src', '/bbyrne.com/images/citeCheck-800.webp');
 });
 
 test('a small image gets media-limited sources first', () => {

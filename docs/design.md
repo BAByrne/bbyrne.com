@@ -170,13 +170,13 @@ A heading with a mono kicker, then a grid of cards with a 20px gap. Columns are 
 
 | Layout     | Grid                         | Content                                                                 |
 | ---------- | ---------------------------- | ----------------------------------------------------------------------- |
-| `featured` | Full width, text then figure | Text column plus a screenshot figure on the right. Stacks below 900px   |
+| `featured` | Full width, text then figure | Text column plus a framed screenshot on the right. Stacks below 900px   |
 | `half`     | One grid column              | Problem, built and outcome as stacked label and text rows               |
 | `wide`     | Full width                   | The same three rows laid out side by side in auto-fit columns           |
 
 Every card has a mono meta line (number, organisation, optional badge chip), an h3 title, the three rows, optional tags and optional links. Tags are mono chips on `--chip`. They are hidden below 900px, as in the mobile design. Below 900px the cards also drop to 20px padding and an 18px radius, and the label and text rows stack.
 
-The featured card also carries a context line and a source link, then a figure with the Business Insider screenshot and a source caption that links to the article. The screenshot is shown as a 300 CSS px thumbnail, never larger, because it is the only publicly published screenshot and the source image is exactly 2x that size (600px wide). Rendering it any bigger would upscale it. It sits in a rounded `--chip` frame with a soft shadow. Below 900px the figure centres under the text.
+The featured card also carries a context line and a source link, then a figure with the cleared Cite Check Report screenshot. The card is a grid of `repeat(auto-fit, minmax(min(100%, 420px), 1fr))` with a 40px gap, and the text column comes first in the source. The figure is a framed panel: 14px padding, a 16px radius and a `--chip` background, clipping its content. The image fills the panel (10px radius, soft shadow). The card's link to the Business Insider article is in its link row, not on the image. Below 900px the figure sits under the text with 8px padding and a 12px radius.
 
 ### Impact
 
@@ -232,13 +232,13 @@ CSS only.
 
 ### Images
 
-Sources are in `assets/images/`, and the generated variants in `public/images/` are git-ignored. `content/images.ts` lists each image: its id, source file, source size, the two output widths, the `sizes` value and the alt text.
+Sources are in `assets/images/` (the portrait, the square headshot and the Cite Check Report screenshot), and the generated variants in `public/images/` are git-ignored. `content/images.ts` lists each image: its id, source file, source size, the two output widths, the `sizes` value and the alt text.
 
 | Image             | Source      | Widths   | `sizes` | Use                                             |
 | ----------------- | ----------- | -------- | ------- | ----------------------------------------------- |
 | `portrait`        | 1024x1280   | 380, 760 | 380px   | About portrait on wide screens                  |
 | `headshot`        | 480x480     | 88, 176  | 88px    | About headshot below 900px                      |
-| `businessInsider` | 600x364     | 300, 600 | 300px   | Featured work card thumbnail                    |
+| `citeCheck`       | 1600x972    | 800, 1600 | `(max-width: 899px) 100vw, 480px` | Featured work card screenshot |
 
 `scripts/images.ts` runs before `dev` and `build`. For each image and width it writes AVIF and WebP, and skips outputs newer than the source. It has two guards. It fails if a source is not the size the list says. It also fails if any requested width is larger than the source, so an image can never be upscaled. Each variant is the 1x and 2x of its CSS size.
 

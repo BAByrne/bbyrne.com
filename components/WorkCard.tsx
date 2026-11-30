@@ -5,7 +5,7 @@ import { Arrow } from './Arrow';
 import { Picture } from './Picture';
 import styles from './WorkCard.module.css';
 
-const { rows, businessInsider } = site.work;
+const { rows } = site.work;
 
 export function WorkCard({ project }: { project: Project }) {
   const featured = project.layout === 'featured';
@@ -67,14 +67,7 @@ export function WorkCard({ project }: { project: Project }) {
       </div>
       {featured && (
         <figure className={styles.figure}>
-          <div className={styles.frame}>
-            <a href={businessInsider.href}>
-              <Picture image={images.businessInsider} className={styles.shot} />
-            </a>
-          </div>
-          <figcaption className={styles.caption}>
-            {businessInsider.caption}
-          </figcaption>
+          <Picture image={images.citeCheck} className={styles.shot} />
         </figure>
       )}
     </article>

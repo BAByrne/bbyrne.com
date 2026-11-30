@@ -48,14 +48,15 @@ describe.each(projects)('WorkCard: $title', (project) => {
       return;
     }
     const figure = within(card).getByRole('figure');
-    const link = within(figure).getByRole('link', {
-      name: images.businessInsider.alt,
-    });
-    expect(link).toHaveAttribute('href', site.work.businessInsider.href);
-    expect(link.querySelector('picture img')).not.toBeNull();
-    expect(figure.querySelector('figcaption')).toHaveTextContent(
-      site.work.businessInsider.caption,
-    );
+    expect(
+      within(figure).getByRole('img', { name: images.citeCheck.alt }),
+    ).toBeInTheDocument();
+    expect(figure.querySelector('picture img')).not.toBeNull();
+    expect(within(figure).queryByRole('link')).toBeNull();
+    expect(figure.querySelector('figcaption')).toBeNull();
+    expect(
+      within(card).getByRole('link', { name: 'Business Insider feature' }),
+    ).toBeInTheDocument();
     if (project.badge)
       expect(within(card).getByText(project.badge)).toBeInTheDocument();
   });

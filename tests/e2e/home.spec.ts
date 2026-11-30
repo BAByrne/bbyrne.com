@@ -225,13 +225,25 @@ test('work: featured and wide cards span the grid; half cards sit side by side',
   expect(selector.x).toBeGreaterThan(live.x + live.width - 1);
 });
 
-test('work: the featured thumbnail is 300px wide on desktop and fits at 320px', async ({
+test('work: the featured image is large and fills its frame on desktop, and fits at 320px', async ({
   page,
 }) => {
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
   await shot(page).scrollIntoViewIfNeeded();
-  expect(await width(shot(page))).toBeCloseTo(300, 0);
+  const imageWidth = await width(shot(page));
+  expect(imageWidth).toBeGreaterThanOrEqual(400);
+  const content = await card(page, 'Cite Check Report')
+    .locator('figure')
+    .evaluate((n) => {
+      const s = getComputedStyle(n);
+      return (
+        n.getBoundingClientRect().width -
+        parseFloat(s.paddingLeft) -
+        parseFloat(s.paddingRight)
+      );
+    });
+  expect(Math.abs(imageWidth - content)).toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await width(shot(page))).toBeLessThanOrEqual(
     await width(card(page, 'Cite Check Report')),
