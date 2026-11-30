@@ -21,6 +21,17 @@ export const site = {
     description:
       'Senior front-end & full-stack engineer — React, TypeScript, design systems. Product UI at AWS and Clearbrief. Open to leadership, senior & staff roles.',
   },
+  // Person structured data (JSON-LD). jobTitle is hero.title.
+  person: {
+    knowsAbout: [
+      'React',
+      'TypeScript',
+      'Next.js',
+      'Design systems',
+      'Node.js',
+      'AWS',
+    ],
+  },
   // Link-preview cards, rendered to PNG by scripts/og.ts. The rest of their
   // text is hero.title, hero.status, name and mark.
   og: {

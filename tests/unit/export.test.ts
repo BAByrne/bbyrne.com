@@ -207,3 +207,17 @@ test('every page links an Apple touch icon that exists in the export', () => {
     expect(existsSync(`out${path}`), page).toBe(true);
   }
 });
+
+const JSON_LD =
+  /<script\b[^>]*type="application\/ld\+json"[^>]*>([^<]*)<\/script>/g;
+
+test('home page has one Person JSON-LD block whose image exists; the case study has none', () => {
+  const blocks = [...home().matchAll(JSON_LD)];
+  expect(blocks).toHaveLength(1);
+  const person = JSON.parse(blocks[0]?.[1] ?? '');
+  expect(person['@type']).toBe('Person');
+  const image = (person.image as string).replace('https://bbyrne.com', '');
+  expect(image.startsWith('/')).toBe(true);
+  expect(existsSync(`out${image}`)).toBe(true);
+  expect(caseStudy()).not.toContain('application/ld+json');
+});

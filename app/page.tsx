@@ -1,5 +1,6 @@
 import { site } from '../content/site';
 import { pageMetadata } from '../lib/metadata';
+import { personJsonLd, serializeJsonLd } from '../lib/structured-data';
 import { About } from '../components/About';
 import { Hero } from '../components/Hero';
 import { Impact } from '../components/Impact';
@@ -17,6 +18,10 @@ export const metadata = pageMetadata({
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd()) }}
+      />
       <Hero />
       <Work />
       <Impact />
