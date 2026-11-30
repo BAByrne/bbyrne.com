@@ -47,6 +47,51 @@ export const site = {
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
   },
+  hero: {
+    status: 'Open to senior, staff & leadership roles',
+    detail: 'Remote since 2019',
+    title: 'Senior front-end & full-stack engineer',
+    titleMuted: '— React, TypeScript, design systems.',
+    lede: 'I build product UI that holds up at scale — from design-system components at AWS to full-stack features used by thousands of firms.',
+    resumeLabel: 'Download résumé (PDF)',
+    strip: [
+      {
+        label: 'Most recently',
+        name: 'Clearbrief',
+        detail: 'Legal tech, full stack',
+      },
+      { label: 'Before', name: 'AWS', detail: 'CloudWatch Logs' },
+      {
+        label: 'Earlier',
+        name: 'Vieux & Associates',
+        detail: 'Component library',
+      },
+    ],
+  },
+  work: {
+    heading: 'Selected work',
+    kicker: 'problem → build → outcome',
+    rows: { problem: 'Problem', built: 'Built', outcome: 'Outcome' },
+    businessInsider: {
+      href: 'https://www.businessinsider.com/lawyers-legal-tech-companies-fight-ai-chatgpt-hallucinations-2025-12',
+      caption: 'Source: Business Insider',
+    },
+  },
+  impact: { heading: 'Impact, by the numbers' },
+  about: {
+    heading: 'About',
+    paragraphs: [
+      "I'm a senior front-end and full-stack engineer, working remotely since 2019. At Clearbrief I owned features end to end — UX, API and UI — for legal-tech software used by thousands of firms. Before that I built design-system components at AWS and a component library from scratch at Vieux & Associates.",
+      "I came to engineering from web and motion design. That's where my care for UX, motion and component craft comes from — I like interfaces that feel considered all the way down to the focus ring.",
+    ],
+    caption: ['Brian Byrne', 'Front end & full stack'],
+    facts: [
+      { label: 'Based in', value: 'Oklahoma City' },
+      { label: 'Working', value: 'Remote since 2019' },
+      { label: 'Started in', value: 'Web & motion design' },
+    ],
+  },
+  skills: { heading: 'Skills' },
   placeholder: {
     lede: 'Senior front-end & full-stack engineer. New site in progress.',
   },
