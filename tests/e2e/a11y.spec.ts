@@ -19,6 +19,11 @@ async function visit(page: Page, path: string, colorScheme: ColorScheme) {
   await expect(html).toHaveClass(JS_CLASS);
   if (colorScheme === 'dark') await expect(html).toHaveClass(DARK_CLASS);
   else await expect(html).not.toHaveClass(DARK_CLASS);
+  // axe computes contrast through opacity, so let the hero's entrance
+  // animation finish before it runs.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
 }
 
 async function expectNoViolations(page: Page) {
