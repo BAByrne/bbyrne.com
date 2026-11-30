@@ -1,12 +1,13 @@
 import Link from 'next/link';
+import { site } from '../content/site';
 
 export default function NotFound() {
   return (
-    <main>
-      <h1>Page not found</h1>
+    <div className="container">
+      <h1>{site.notFound.heading}</h1>
       <p>
-        <Link href="/">Back to the home page</Link>
+        <Link href="/">{site.notFound.linkLabel}</Link>
       </p>
-    </main>
+    </div>
   );
 }

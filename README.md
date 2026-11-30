@@ -13,6 +13,7 @@ Being built in five stages, each from a written plan and merged through a review
 ## How it is being built
 
 - [Design spec](docs/superpowers/specs/2026-11-29-portfolio-site-design.md): what the site is, why, and the alternatives considered
+- [Design system](docs/design.md): tokens, theme behaviour, layout and components
 - [Stage plans](docs/superpowers/plans/): one test-first plan per stage
 
 ## Commands
@@ -26,8 +27,12 @@ Being built in five stages, each from a written plan and merged through a review
 - `pnpm test:e2e`: run the browser tests against `out/`
 - `pnpm budget`: check the JavaScript size budget against `out/`
 - `pnpm lighthouse`: run Lighthouse against `out/`
+- `pnpm check:links`: check that every root-relative link in `out/` resolves
+- `pnpm test:base-path`: build under the Pages base path and check the links.
+  This leaves a base-path build in `out/`, so rebuild before previewing.
 
-Run `pnpm build` before `pnpm preview` and the last three.
+Run `pnpm build` before `pnpm preview`, `pnpm test:e2e`, `pnpm budget`,
+`pnpm lighthouse` and `pnpm check:links`.
 
 ## Licence
 

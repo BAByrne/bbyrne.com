@@ -1,0 +1,40 @@
+/* Without JavaScript the toggle could not work, so it shows only once the
+   head script has added the js class. */
+.toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--dur-hover);
+}
+
+:global(.js) .toggle {
+  display: inline-flex;
+}
+
+.toggle:hover {
+  border-color: var(--ink);
+}
+
+/* The icon follows the class on <html>, so it is right before hydration. */
+.moon,
+.sun {
+  display: inline-flex;
+}
+
+.sun,
+:global(.dark) .moon {
+  display: none;
+}
+
+:global(.dark) .sun {
+  display: inline-flex;
+}

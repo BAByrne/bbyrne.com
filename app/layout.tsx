@@ -1,17 +1,43 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import './globals.css';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
+import { Footer } from '../components/Footer';
+import { Header } from '../components/Header';
+import { site } from '../content/site';
+import { THEME_SCRIPT } from '../lib/theme-script';
+import '../styles/tokens.css';
+import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Brian Byrne — Senior front-end & full-stack engineer',
-  description:
-    'Portfolio of Brian Byrne, senior front-end and full-stack engineer.',
+  title: site.metadata.title,
+  description: site.metadata.description,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    // The head script adds classes to <html> before hydration.
+    // data-scroll-behavior tells Next to turn smooth scrolling off during
+    // route changes, so only in-page jumps scroll smoothly.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <a className="skip-link" href="#main">
+          {site.skipLink}
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+      </body>
     </html>
   );
 }
