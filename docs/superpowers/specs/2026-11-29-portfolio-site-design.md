@@ -53,8 +53,8 @@ The rule: publish only what is already public, or what describes Brian's own wor
 
 | Item | Decision |
 | --- | --- |
-| Cite Check screenshots | Use only the image Business Insider published (600×364). The captures in the private design reference must not be used. |
-| How the image is shown | As a small framed thumbnail, about 300 CSS px wide so it stays sharp on high-density screens, that links to the Business Insider article, with a "Source: Business Insider" caption. It is not legible at that size and is not meant to be; the article is where it is read. This replaces the wide hero image on the case study and the screenshot on the featured home card. Both layouts need adjusting around the smaller image, which is left to the builder and reviewed by Brian in the PR. |
+| Cite Check screenshots | Use only the Cite Check Report screenshot Brian cleared on 2026-11-29, the original of the image Business Insider published. The captures in the private design reference must not be used. |
+| How the image is shown | On the home page, at the design's size in the featured card's framed panel (Brian's decision, 2026-11-29; this replaces the earlier small-thumbnail rule). The card keeps its link to the Business Insider article. The case-study layout is settled in stage 4. |
 | Second case-study figure ("flags") | Dropped. No public image exists. |
 | User count | "16,000+ users" stays. |
 | Firm count | Stated only as "thousands of firms" everywhere: hero lede, featured card, case-study results. The design's more specific figure is not used. |
