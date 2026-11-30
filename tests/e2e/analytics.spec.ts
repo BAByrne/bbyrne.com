@@ -4,12 +4,17 @@ import { hydrated } from './hydration';
 const PAGES = ['/', '/work/cite-check-report/'];
 
 // Resolves inside an idle callback, so the loader's own idle callback has had
-// its chance to run.
+// its chance to run. WebKit has no requestIdleCallback; there the loader waits
+// 2s after load instead, so wait longer than that.
 const idle = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<void>((resolve) => {
-        requestIdleCallback(() => resolve());
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(() => resolve());
+        } else {
+          setTimeout(resolve, 2500);
+        }
       }),
   );
 
