@@ -4,6 +4,8 @@ import { join, relative } from 'node:path';
 // Every file here is shipped to the browser as JavaScript. Later stages add a
 // file to this list only with a stated reason.
 const ALLOWED_CLIENT_COMPONENTS: string[] = [
+  // Highlights the section in view.
+  'components/CaseStudyNav.tsx',
   // Copies the email address and announces the result.
   'components/EmailButton.tsx',
   // Opens and closes the mobile nav, and closes it on Escape.
