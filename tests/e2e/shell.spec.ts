@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { hydrated } from './hydration';
+import { expectTouchTargets } from './touch-targets';
 
 const DESKTOP = { width: 1280, height: 800 };
 const MOBILE = { width: 390, height: 844 };
@@ -30,30 +31,6 @@ async function openMenu(page: Page) {
 }
 
 const footer = (page: Page) => page.getByRole('contentinfo');
-
-async function expectTouchTargets(page: Page, region = header(page)) {
-  const targets = region.locator('a, button');
-  const count = await targets.count();
-  let visible = 0;
-  for (let i = 0; i < count; i++) {
-    const target = targets.nth(i);
-    if (!(await target.isVisible())) continue;
-    visible++;
-    // Measured in the page: Playwright's boundingBox() in Firefox derives the
-    // size from float32 screen coordinates, which can report a 44px control
-    // as 43.99994px far from the left edge.
-    const { box, name } = await target.evaluate((node) => {
-      const rect = node.getBoundingClientRect();
-      return {
-        box: { width: rect.width, height: rect.height },
-        name: node.getAttribute('aria-label') ?? node.textContent,
-      };
-    });
-    expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
-    expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
-  }
-  return visible;
-}
 
 test('desktop: the nav and Résumé show, the menu button does not', async ({
   page,
@@ -150,7 +127,7 @@ test('every visible header control is at least 44×44 on mobile with the menu op
   await page.goto('/');
   await openMenu(page);
   // Brand, toggle, menu button and the five menu links.
-  expect(await expectTouchTargets(page)).toBe(8);
+  expect(await expectTouchTargets(header(page))).toBe(8);
 });
 
 test('every visible header control is at least 44×44 on desktop', async ({
@@ -159,7 +136,7 @@ test('every visible header control is at least 44×44 on desktop', async ({
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
   // Brand, five nav links, toggle and Résumé.
-  expect(await expectTouchTargets(page)).toBe(8);
+  expect(await expectTouchTargets(header(page))).toBe(8);
 });
 
 test('every visible footer control is at least 44×44 on mobile', async ({
@@ -168,7 +145,7 @@ test('every visible footer control is at least 44×44 on mobile', async ({
   await page.setViewportSize(MOBILE);
   await page.goto('/');
   // Email link, copy button, Résumé, LinkedIn, GitHub and the credit link.
-  expect(await expectTouchTargets(page, footer(page))).toBe(6);
+  expect(await expectTouchTargets(footer(page))).toBe(6);
 });
 
 test('every visible footer control is at least 44×44 on desktop', async ({
@@ -176,7 +153,7 @@ test('every visible footer control is at least 44×44 on desktop', async ({
 }) => {
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
-  expect(await expectTouchTargets(page, footer(page))).toBe(6);
+  expect(await expectTouchTargets(footer(page))).toBe(6);
 });
 
 const copyButton = (page: Page) =>

@@ -101,9 +101,6 @@ export const site = {
     ],
   },
   skills: { heading: 'Skills' },
-  placeholder: {
-    lede: 'Senior front-end & full-stack engineer. New site in progress.',
-  },
   notFound: {
     heading: 'Page not found',
     linkLabel: 'Back to the home page',

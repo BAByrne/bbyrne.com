@@ -1,13 +1,26 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { expectTouchTargets } from './touch-targets';
 
-test('home renders the placeholder', async ({ page }) => {
+const DESKTOP = { width: 1280, height: 800 };
+const MOBILE = { width: 390, height: 844 };
+const HERO_TITLE =
+  'Senior front-end & full-stack engineer — React, TypeScript, design systems.';
+
+const hero = (page: Page) => page.locator('#top');
+// Pill, h1, lede block, button row and strip.
+const heroItems = (page: Page) => page.locator('#top > .container > *');
+const arrow = (page: Page) =>
+  hero(page)
+    .getByRole('link', { name: 'LinkedIn' })
+    .locator('svg')
+    .locator('..');
+
+test('home renders the hero', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(
     'Brian Byrne — Senior front-end & full-stack engineer',
   );
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Brian Byrne',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
@@ -27,7 +40,7 @@ test.describe('without JavaScript', () => {
   test('content is still readable', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Brian Byrne',
+      HERO_TITLE,
     );
   });
 });
@@ -67,3 +80,116 @@ test('body text uses Geist', async ({ page }) => {
   );
   expect(family.toLowerCase()).toContain('geist');
 });
+
+test('the hero items rise in a 80ms stagger', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const items = heroItems(page);
+  await expect(items).toHaveCount(5);
+  const animations = await items.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const running = node.getAnimations();
+      return {
+        count: running.length,
+        name: (running[0] as CSSAnimation | undefined)?.animationName,
+        delay: getComputedStyle(node).animationDelay,
+      };
+    }),
+  );
+  for (const a of animations) {
+    expect(a.count).toBe(1);
+    expect(a.name).toMatch(/rise/);
+  }
+  expect(animations.map((a) => a.delay)).toEqual([
+    '0s',
+    '0.08s',
+    '0.16s',
+    '0.24s',
+    '0.32s',
+  ]);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the hero has no animations and is fully opaque at load', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    const opacities = await heroItems(page).evaluateAll((nodes) =>
+      nodes.map((n) => getComputedStyle(n).opacity),
+    );
+    expect(opacities).toEqual(['1', '1', '1', '1', '1']);
+  });
+
+  test('the arrow does not nudge on hover', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    await hero(page).getByRole('link', { name: 'LinkedIn' }).hover();
+    await page.waitForTimeout(400);
+    expect(
+      await arrow(page).evaluate((n) => getComputedStyle(n).transform),
+    ).toBe('none');
+  });
+});
+
+test('the arrow nudges when the LinkedIn button is hovered', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await hero(page).getByRole('link', { name: 'LinkedIn' }).hover();
+  await expect
+    .poll(() => arrow(page).evaluate((n) => getComputedStyle(n).transform))
+    .not.toBe('none');
+});
+
+test('mobile: the résumé button spans the row and the rest share the next', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  // The rise animation moves the buttons, so measure them once it is done.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
+  const box = async (name: string | RegExp) =>
+    (await hero(page).getByRole('link', { name }).boundingBox())!;
+  const resume = await box(/Download résumé/);
+  const linkedin = await box('LinkedIn');
+  const github = await box('GitHub');
+  const email = await box('Email');
+  expect(resume.width).toBeGreaterThan(linkedin.width * 2.5);
+  for (const b of [linkedin, github, email]) {
+    expect(b.height).toBeGreaterThanOrEqual(48);
+    expect(b.y).toBeGreaterThan(resume.y + resume.height - 1);
+    expect(b.y).toBeCloseTo(linkedin.y, 0);
+  }
+});
+
+test('the hero email button is named for the breakpoint', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await expect(
+    hero(page).getByRole('link', { name: 'me@bbyrne.com', exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize(MOBILE);
+  await expect(
+    hero(page).getByRole('link', { name: 'Email', exact: true }),
+  ).toBeVisible();
+});
+
+for (const [name, size] of [
+  ['desktop', DESKTOP],
+  ['mobile', MOBILE],
+] as const) {
+  test(`every visible hero control is at least 44×44 on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    expect(await expectTouchTargets(hero(page))).toBe(4);
+  });
+}

@@ -122,8 +122,8 @@ test.describe('without JavaScript', () => {
   test('the page is light and readable', async ({ page }) => {
     await page.goto('/');
     await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Brian Byrne',
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Senior front-end',
     );
   });
 });
