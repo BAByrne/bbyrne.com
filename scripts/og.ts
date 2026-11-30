@@ -33,14 +33,31 @@ const FONT_FILES = [
   { name: 'Geist', weight: 400, file: 'geist-sans/Geist-Regular.ttf' },
   { name: 'Geist', weight: 600, file: 'geist-sans/Geist-SemiBold.ttf' },
   { name: 'Geist Mono', weight: 400, file: 'geist-mono/GeistMono-Regular.ttf' },
+  { name: 'Geist Mono', weight: 500, file: 'geist-mono/GeistMono-Medium.ttf' },
 ] as const;
+
+// Satori applies the fonts' pair-kerning (GPOS) lookups unevenly around the
+// space glyph, which leaves some word gaps wider than others. Renaming the
+// table in the directory makes the parser skip it, so every space is the same
+// width. Glyph shapes are untouched.
+function withoutKerning(font: Buffer): Buffer {
+  const copy = Buffer.from(font);
+  const tables = copy.readUInt16BE(4);
+  for (let i = 0; i < tables; i += 1) {
+    const record = 12 + i * 16;
+    if (copy.toString('latin1', record, record + 4) === 'GPOS') {
+      copy.write('XPOS', record, 'latin1');
+    }
+  }
+  return copy;
+}
 
 function loadFonts() {
   return FONT_FILES.map(({ name, weight, file }) => ({
     name,
     weight,
     style: 'normal' as const,
-    data: readFileSync(join(fontDir, file)),
+    data: withoutKerning(readFileSync(join(fontDir, file))),
   }));
 }
 
@@ -73,6 +90,7 @@ function mark(size: number): ReactElement {
       background: INK,
       color: BG,
       fontFamily: 'Geist Mono',
+      fontWeight: 500,
       fontSize: Math.round(size * 0.4),
     },
     site.mark,
@@ -179,6 +197,7 @@ export function appleIcon(): ReactElement {
       background: INK,
       color: BG,
       fontFamily: 'Geist Mono',
+      fontWeight: 500,
       fontSize: 76,
     },
     site.mark,
