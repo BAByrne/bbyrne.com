@@ -58,6 +58,23 @@ test('stops following the OS once a theme is chosen', async ({ page }) => {
   await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
+test('the toggle shows the moon in light and the sun in dark', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  // The moon icon is rendered first, the sun second.
+  const moon = toggle(page).locator('span').nth(0);
+  const sun = toggle(page).locator('span').nth(1);
+  await expect(moon).toBeVisible();
+  await expect(sun).toBeHidden();
+  await hydrated(toggle(page));
+  await toggle(page).click();
+  await expect(html(page)).toHaveClass(/(^|\s)dark(\s|$)/);
+  await expect(sun).toBeVisible();
+  await expect(moon).toBeHidden();
+});
+
 test('the head script applies a stored theme before any bundle runs', async ({
   page,
 }) => {

@@ -1,0 +1,142 @@
+import { test, expect, type Page } from '@playwright/test';
+import { hydrated } from './hydration';
+
+const DESKTOP = { width: 1280, height: 800 };
+const MOBILE = { width: 390, height: 844 };
+const SECTIONS = ['Work', 'Impact', 'About', 'Skills', 'Contact'];
+
+const header = (page: Page) => page.getByRole('banner');
+// The desktop nav comes first in the header, the mobile menu's nav second.
+const desktopNav = (page: Page) => header(page).locator('nav').first();
+const menuButton = (page: Page) =>
+  page.getByRole('button', { name: 'Menu', includeHidden: true });
+const resumeLink = (page: Page) =>
+  header(page).getByRole('link', { name: 'Résumé', includeHidden: true });
+
+async function menuNav(page: Page) {
+  const id = await menuButton(page).getAttribute('aria-controls');
+  return page.locator(`[id="${id}"]`);
+}
+
+async function openMenu(page: Page) {
+  await hydrated(menuButton(page));
+  await menuButton(page).click();
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+}
+
+async function expectTouchTargets(page: Page) {
+  const targets = header(page).locator('a, button');
+  const count = await targets.count();
+  let visible = 0;
+  for (let i = 0; i < count; i++) {
+    const target = targets.nth(i);
+    if (!(await target.isVisible())) continue;
+    visible++;
+    const box = (await target.boundingBox())!;
+    const name = await target.evaluate(
+      (node) => node.getAttribute('aria-label') ?? node.textContent,
+    );
+    expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
+    expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
+  }
+  return visible;
+}
+
+test('desktop: the nav and Résumé show, the menu button does not', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  for (const name of SECTIONS)
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(resumeLink(page)).toBeVisible();
+  await expect(menuButton(page)).toBeHidden();
+});
+
+test('mobile: the menu opens, closes on Escape, and closes on a link', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  await expect(desktopNav(page)).toBeHidden();
+  await expect(resumeLink(page)).toBeHidden();
+  await expect(menuButton(page)).toBeVisible();
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+  const nav = await menuNav(page);
+  const links = nav.getByRole('link', { includeHidden: true });
+  await expect(links).toHaveCount(5);
+  for (const link of await links.all()) await expect(link).toBeHidden();
+
+  await openMenu(page);
+  await expect(nav.getByRole('link')).toHaveText(SECTIONS);
+  for (const link of await links.all()) await expect(link).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton(page)).toBeFocused();
+  for (const link of await links.all()) await expect(link).toBeHidden();
+
+  await openMenu(page);
+  await nav.getByRole('link', { name: 'Contact' }).click();
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#contact$/);
+});
+
+test('no horizontal scroll at 320px with the menu open', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await openMenu(page);
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
+test('every visible header control is at least 44×44 on mobile with the menu open', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  await openMenu(page);
+  // Brand, toggle, menu button and the five menu links.
+  expect(await expectTouchTargets(page)).toBe(8);
+});
+
+test('every visible header control is at least 44×44 on desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  // Brand, five nav links, toggle and Résumé.
+  expect(await expectTouchTargets(page)).toBe(8);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: MOBILE });
+
+  test('the menu links are a plain visible list with no menu button', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const nav = header(page).locator('nav').nth(1);
+    await expect(nav.getByRole('link')).toHaveText(SECTIONS);
+    for (const link of await nav.getByRole('link').all())
+      await expect(link).toBeVisible();
+    await expect(menuButton(page)).toBeHidden();
+  });
+});
+
+test('the header Résumé link downloads the PDF', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const link = resumeLink(page);
+  const href = (await link.getAttribute('href'))!;
+  expect(href).toMatch(/\/brian-byrne-resume\.pdf$/);
+  await expect(link).toHaveAttribute('download');
+  const response = await page.request.get(href);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/pdf');
+});
