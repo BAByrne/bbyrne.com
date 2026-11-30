@@ -110,3 +110,50 @@ describe('case study page', () => {
     expect(html).toMatch(/<header\b[^>]*id="top"/);
   });
 });
+
+describe('canonical URLs and social metadata', () => {
+  const tag = (html: string, re: RegExp) =>
+    [...html.matchAll(re)].map((m) => m[1]);
+  const canonicals = (html: string) =>
+    tag(html, /<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"/g);
+  const ogUrls = (html: string) =>
+    tag(html, /<meta\b[^>]*\bproperty="og:url"[^>]*\bcontent="([^"]+)"/g);
+  const ogTypes = (html: string) =>
+    tag(html, /<meta\b[^>]*\bproperty="og:type"[^>]*\bcontent="([^"]+)"/g);
+
+  it.each([
+    ['out/index.html', 'https://bbyrne.com/', 'website'],
+    [CASE_STUDY, 'https://bbyrne.com/work/cite-check-report/', 'article'],
+  ])('%s has one canonical equal to og:url', (page, url, type) => {
+    const html = readFileSync(page, 'utf8');
+    expect(canonicals(html)).toEqual([url]);
+    expect(ogUrls(html)).toEqual([url]);
+    expect(ogTypes(html)).toEqual([type]);
+  });
+
+  it('keeps the not-found page out of the index with no canonical', () => {
+    const html = readFileSync('out/404.html', 'utf8');
+    expect(html).toMatch(/<meta\b[^>]*name="robots"[^>]*content="noindex"/);
+    expect(canonicals(html)).toEqual([]);
+    expect(ogUrls(html)).toEqual([]);
+  });
+});
+
+describe('sitemap and robots', () => {
+  it('sitemap lists the home page then each case study, and nothing else', () => {
+    const xml = readFileSync('out/sitemap.xml', 'utf8');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toEqual([
+      'https://bbyrne.com/',
+      ...caseStudySlugs().map((s) => `https://bbyrne.com/work/${s}/`),
+    ]);
+    expect(xml).not.toMatch(/404|_not-found/);
+  });
+
+  it('robots allows everything and names the sitemap', () => {
+    const txt = readFileSync('out/robots.txt', 'utf8');
+    expect(txt).toMatch(/User-Agent: \*\s+Allow: \//i);
+    expect(txt).not.toMatch(/Disallow: \//);
+    expect(txt).toContain('Sitemap: https://bbyrne.com/sitemap.xml');
+  });
+});

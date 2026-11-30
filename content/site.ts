@@ -10,6 +10,7 @@ const nav: readonly NavItem[] = [
 
 export const site = {
   name: 'Brian Byrne',
+  url: 'https://bbyrne.com',
   mark: 'BB',
   metadata: {
     title: 'Brian Byrne — Senior front-end & full-stack engineer',
