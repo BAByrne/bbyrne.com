@@ -9,7 +9,9 @@ const { rows } = site.work;
 
 export function WorkCard({ project }: { project: Project }) {
   const featured = project.layout === 'featured';
-  const classes = [styles.card, styles[project.layout]].join(' ');
+  const classes = [styles.card, styles[project.layout]]
+    .filter(Boolean)
+    .join(' ');
   const details = [
     [rows.problem, project.problem],
     [rows.built, project.built],

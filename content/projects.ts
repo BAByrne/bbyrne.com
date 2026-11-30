@@ -79,4 +79,4 @@ export const projects: readonly Project[] = [
     links: [],
     layout: 'wide',
   },
-] as const;
+];

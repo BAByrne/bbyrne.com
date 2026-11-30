@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { Skills } from '../../components/Skills';
 import { site } from '../../content/site';
-import { skillGroups, type Skill } from '../../content/skills';
+import { skillGroups } from '../../content/skills';
 
 describe('Skills', () => {
   it('is a section labelled by its h2', () => {
@@ -25,7 +25,7 @@ describe('Skills', () => {
       expect(list.tagName).toBe('UL');
       const items = within(list as HTMLElement).getAllByRole('listitem');
       expect(items).toHaveLength(group.skills.length);
-      (group.skills as readonly Skill[]).forEach((skill, j) => {
+      group.skills.forEach((skill, j) => {
         expect(items[j]).toHaveTextContent(skill.name);
         if (skill.detail) expect(items[j]).toHaveTextContent(skill.detail);
         else expect(items[j]!.textContent).toBe(skill.name);

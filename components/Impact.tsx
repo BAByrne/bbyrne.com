@@ -1,5 +1,5 @@
 import { site } from '../content/site';
-import { stats, type Stat } from '../content/stats';
+import { stats } from '../content/stats';
 import styles from './Impact.module.css';
 
 export function Impact() {
@@ -14,7 +14,7 @@ export function Impact() {
           {site.impact.heading}
         </h2>
         <ul className={styles.list}>
-          {(stats as readonly Stat[]).map((stat) => (
+          {stats.map((stat) => (
             <li key={stat.label} className={styles.item}>
               <span className={styles.label}>{stat.label}</span>
               <span className={styles.value}>

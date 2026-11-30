@@ -1,7 +1,7 @@
 export type Skill = { name: string; detail?: string };
 export type SkillGroup = { title: string; skills: readonly Skill[] };
 
-export const skillGroups = [
+export const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Front end',
     skills: [
@@ -59,4 +59,4 @@ export const skillGroups = [
       { name: 'UX, prototyping & motion' },
     ],
   },
-] as const satisfies readonly SkillGroup[];
+];

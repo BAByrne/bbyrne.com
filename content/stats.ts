@@ -5,7 +5,7 @@ export type Stat = {
   caption: string;
 };
 
-export const stats = [
+export const stats: readonly Stat[] = [
   {
     label: 'Quality',
     value: '5% → 85%',
@@ -28,4 +28,4 @@ export const stats = [
     unit: 'engineers',
     caption: 'Led 5 and mentored 4, at Clearbrief and Vieux',
   },
-] as const satisfies readonly Stat[];
+];

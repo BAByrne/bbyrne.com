@@ -1,5 +1,5 @@
 import { site } from '../content/site';
-import { skillGroups, type SkillGroup } from '../content/skills';
+import { skillGroups } from '../content/skills';
 import styles from './Skills.module.css';
 
 export function Skills() {
@@ -14,7 +14,7 @@ export function Skills() {
           {site.skills.heading}
         </h2>
         <div className={styles.grid}>
-          {(skillGroups as readonly SkillGroup[]).map((group) => (
+          {skillGroups.map((group) => (
             <div key={group.title}>
               <h3 className={styles.title}>{group.title}</h3>
               <ul className={styles.list}>

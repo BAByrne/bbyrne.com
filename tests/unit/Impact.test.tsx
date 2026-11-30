@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { Impact } from '../../components/Impact';
 import { site } from '../../content/site';
-import { stats, type Stat } from '../../content/stats';
+import { stats } from '../../content/stats';
 
 describe('Impact', () => {
   it('is a section labelled by its h2, with a list of the stats', () => {
@@ -20,7 +20,7 @@ describe('Impact', () => {
   it('shows label, value with unit, then caption in each item', () => {
     render(<Impact />);
     const items = screen.getAllByRole('listitem');
-    (stats as readonly Stat[]).forEach((stat, i) => {
+    stats.forEach((stat, i) => {
       const item = items[i]!;
       const unit = stat.unit ? ` ${stat.unit}` : '';
       const text = item.textContent!;
