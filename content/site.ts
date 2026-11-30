@@ -97,6 +97,19 @@ export const site = {
     ],
   },
   skills: { heading: 'Skills' },
+  caseStudy: {
+    titleSuffix: ' — Brian Byrne case study',
+    back: { href: '/#work', label: 'All selected work' },
+    more: { label: 'More', kicker: 'Back' },
+    summaryLabel: 'Summary',
+    summary: {
+      problem: 'Problem',
+      built: 'What I built',
+      outcome: 'Outcome',
+    },
+    navHeading: 'On this page',
+    backToTop: 'Back to top',
+  },
   notFound: {
     heading: 'Page not found',
     linkLabel: 'Back to the home page',

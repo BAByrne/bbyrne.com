@@ -1,0 +1,44 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px 80px;
+}
+
+.layout > nav {
+  flex: 1 1 200px;
+}
+
+.prose {
+  flex: 999 1 560px;
+  min-width: 0;
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.prose > h2 {
+  margin: 72px 0 16px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  scroll-margin-top: 32px;
+}
+
+.prose > h2:first-child {
+  margin-top: 0;
+}
+
+.prose > p {
+  margin: 0;
+}
+
+.prose > p + p {
+  margin-top: 16px;
+}
+
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
