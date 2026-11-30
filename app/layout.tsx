@@ -17,8 +17,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The head script adds classes to <html> before hydration.
+    // data-scroll-behavior tells Next to turn smooth scrolling off during
+    // route changes, so only in-page jumps scroll smoothly.
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
