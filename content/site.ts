@@ -57,7 +57,7 @@ export const site = {
     toLight: 'Switch to light theme',
   },
   hero: {
-    status: 'Open to senior, staff & leadership roles',
+    status: 'Open to leadership, senior & staff roles',
     detail: 'Remote since 2019',
     title: 'Senior front-end & full-stack engineer',
     titleMuted: '— React, TypeScript, design systems.',
