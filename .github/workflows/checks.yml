@@ -66,6 +66,9 @@ jobs:
       - name: Build output tests
         run: pnpm test:build
 
+      - name: Check links
+        run: pnpm check:links
+
       - name: JavaScript budget
         run: pnpm budget
 
@@ -81,6 +84,10 @@ jobs:
           # environment so local runs and thresholds are not affected.
           LHCI_SETTINGS__CHROME_FLAGS: --no-sandbox
         run: pnpm lighthouse
+
+      # Overwrites out/ with a build under the Pages base path, so it runs last.
+      - name: Build under the Pages base path and check links
+        run: pnpm test:base-path
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}

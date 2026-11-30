@@ -26,8 +26,12 @@ Being built in five stages, each from a written plan and merged through a review
 - `pnpm test:e2e`: run the browser tests against `out/`
 - `pnpm budget`: check the JavaScript size budget against `out/`
 - `pnpm lighthouse`: run Lighthouse against `out/`
+- `pnpm check:links`: check that every root-relative link in `out/` resolves
+- `pnpm test:base-path`: build under the Pages base path and check the links.
+  This leaves a base-path build in `out/`, so rebuild before previewing.
 
-Run `pnpm build` before `pnpm preview` and the last three.
+Run `pnpm build` before `pnpm preview`, `pnpm test:e2e`, `pnpm budget`,
+`pnpm lighthouse` and `pnpm check:links`.
 
 ## Licence
 
