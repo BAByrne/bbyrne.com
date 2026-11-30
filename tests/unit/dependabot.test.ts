@@ -64,14 +64,13 @@ describe('dependabot config', () => {
   });
 
   it('groups next packages first, then other minor and patch updates', () => {
-    const groups = byEcosystem('npm').groups!;
-    expect(Object.keys(groups)[0]).toBe('next');
-    expect(groups.next.patterns).toEqual([
+    const entries = Object.entries(byEcosystem('npm').groups ?? {});
+    expect(entries.map(([name]) => name)).toEqual(['next', 'minor-and-patch']);
+    expect(entries[0]?.[1].patterns).toEqual([
       'next',
       '@next/*',
       'eslint-config-next',
     ]);
-    const other = Object.values(groups)[1];
-    expect(other['update-types']).toEqual(['minor', 'patch']);
+    expect(entries[1]?.[1]['update-types']).toEqual(['minor', 'patch']);
   });
 });
