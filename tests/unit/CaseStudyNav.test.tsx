@@ -165,6 +165,32 @@ test('back to top moves straight to the first link and holds through the scroll'
   }
 });
 
+test('the highlight updates when the lock ends after one late scroll', () => {
+  setup();
+  advance(20);
+  fireEvent.click(link('Fifth'));
+  advance(500);
+  tops = { one: -400, two: 140, three: 700, four: 1200, five: 1700 };
+  scroll();
+  expect(current()).toEqual(['Fifth']);
+
+  // No further scroll events. The lock ends 1200ms after the click.
+  advance(800);
+  expect(current()).toEqual(['Second']);
+});
+
+test('unmounting clears the lock timer', () => {
+  const view = setup();
+  advance(20);
+  fireEvent.click(link('Fifth'));
+  scroll();
+  const frames = vi.spyOn(window, 'requestAnimationFrame');
+  view.unmount();
+  // A timer left running would schedule a frame when the lock ends.
+  advance(2000);
+  expect(frames).not.toHaveBeenCalled();
+});
+
 test('the last link is current at the bottom of the page', () => {
   setup();
   advance(20);

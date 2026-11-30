@@ -28,6 +28,10 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
   const [current, setCurrent] = useState<string | null>(null);
   const lockedUntil = useRef(0);
   const frame = useRef<number | undefined>(undefined);
+  const onLock = useRef<() => void>(() => {});
+  const lockTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
     function update() {
@@ -49,11 +53,27 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
       }
     }
 
+    // Recomputes once when the lock ends, since a scroll inside the lock
+    // schedules nothing.
+    function recomputeAtLockEnd() {
+      clearTimeout(lockTimer.current);
+      lockTimer.current = setTimeout(
+        () => {
+          lockTimer.current = undefined;
+          if (now() < lockedUntil.current) recomputeAtLockEnd();
+          else schedule();
+        },
+        Math.max(0, lockedUntil.current - now()) + 1,
+      );
+    }
+    onLock.current = recomputeAtLockEnd;
+
     function onScroll() {
       const at = now();
       if (at < lockedUntil.current) {
         // The page is still moving to a clicked section.
         lockedUntil.current = Math.max(lockedUntil.current, at + SETTLE_MS);
+        recomputeAtLockEnd();
         return;
       }
       schedule();
@@ -66,6 +86,8 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
       if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+      clearTimeout(lockTimer.current);
+      lockTimer.current = undefined;
       // Without this, a re-run of the effect would see a stale pending frame.
       frame.current = undefined;
     };
@@ -77,6 +99,7 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
       frame.current = undefined;
     }
     lockedUntil.current = now() + LOCK_MS;
+    onLock.current();
     setCurrent(id);
   }
 
