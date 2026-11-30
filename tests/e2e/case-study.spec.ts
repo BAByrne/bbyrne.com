@@ -79,6 +79,32 @@ test('desktop: the nav and the prose sit side by side, the figure is 800px', asy
   expect(Math.abs(width - 800)).toBeLessThanOrEqual(1);
 });
 
+for (const width of [900, 910]) {
+  test(`${width}px: the nav stays beside the prose and clear of it while sticky`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PATH);
+    await fontsReady(page);
+    const navBox = await nav(page).boundingBox();
+    const proseBox = await prose(page).boundingBox();
+    expect(navBox).not.toBeNull();
+    expect(proseBox).not.toBeNull();
+    expect(Math.abs(navBox!.y - proseBox!.y)).toBeLessThan(1);
+    expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(proseBox!.x);
+
+    await page.evaluate(() =>
+      document.getElementById('key-decisions')?.scrollIntoView(),
+    );
+    await expect
+      .poll(async () => (await nav(page).boundingBox())?.y)
+      .toBeLessThan(100);
+    const stuckNav = await nav(page).boundingBox();
+    const stuckProse = await prose(page).boundingBox();
+    expect(stuckNav!.x + stuckNav!.width).toBeLessThanOrEqual(stuckProse!.x);
+  });
+}
+
 test('mobile: the nav sits above the prose and is not sticky', async ({
   page,
 }) => {

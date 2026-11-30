@@ -1,8 +1,16 @@
 .layout {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-start;
   gap: 48px 80px;
+}
+
+/* Below 900px the nav stacks above the prose. From 900px it never wraps, so
+   the sticky nav is always beside the prose. */
+@media (max-width: 899px) {
+  .layout {
+    flex-wrap: wrap;
+  }
 }
 
 .layout > nav {

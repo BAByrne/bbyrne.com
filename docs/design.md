@@ -288,7 +288,7 @@ The kicker, h1, lede and meta row use the shared `rise` entrance, staggered at 0
 
 ### The nav and the prose
 
-The layout is a wrapping flex row with a 48px row gap and an 80px column gap. The nav column takes `flex: 1 1 200px` and the prose `flex: 999 1 560px`, so the nav sits beside the prose when there is room and above it when there is not.
+The layout is a flex row with a 48px row gap and an 80px column gap. The nav column takes `flex: 1 1 200px` and the prose `flex: 999 1 560px` (with `min-width: 0`). From 900px the row never wraps, so the sticky nav is always beside the prose. Below 900px (`@media (max-width: 899px)`) it wraps and the nav sits above the prose.
 
 **Prose styles** (`page.module.css`). The prose column is at most 720px, at 18px with a 1.7 line height. Its h2s are 30px, weight 600, tracking -0.025em, with 72px above (none for the first), 16px below and a 32px `scroll-margin-top`. Paragraphs have no margin, with 16px between paragraphs. A component block after a paragraph gets 16px above it, and a paragraph after a list or block gets 24px above it. Links are `--accent` with a 4px underline offset. The components keep their own spacing, so only direct children of the prose column are styled here.
 
