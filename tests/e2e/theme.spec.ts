@@ -45,6 +45,15 @@ test('follows the OS while nothing is stored', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await hydrated(toggle(page));
+  // hydrated() does not wait for the passive effect that attaches the OS
+  // listener. React runs passive effects by the end of the frame after the
+  // commit, so wait for the next animation frame and then a macrotask.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => setTimeout(resolve, 0)),
+      ),
+  );
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html(page)).toHaveClass(/(^|\s)dark(\s|$)/);
   await page.emulateMedia({ colorScheme: 'light' });
