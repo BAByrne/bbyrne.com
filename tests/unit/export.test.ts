@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { caseStudySlugs } from '../../lib/case-studies';
 
 test('export writes the home page and a not-found page', () => {
   expect(existsSync('out/index.html')).toBe(true);
@@ -67,8 +68,8 @@ test('every img declares size, alt and lazy async loading', () => {
 });
 
 describe('case study page', () => {
-  it('is the only page under out/work', () => {
-    expect(readdirSync('out/work')).toEqual(['cite-check-report']);
+  it('exports one page under out/work for each case study file', () => {
+    expect(readdirSync('out/work').sort()).toEqual(caseStudySlugs());
   });
 
   it('has one h1 with the title, and the document title', () => {
