@@ -76,7 +76,7 @@ test('a click during smooth scroll never flashes another link', async ({
     const observer = new MutationObserver((records) => {
       for (const r of records) {
         const el = r.target as HTMLElement;
-        if (el.getAttribute('aria-current'))
+        if (el.getAttribute('aria-current') === 'location')
           w.__seen.push(el.textContent ?? '');
       }
     });
@@ -92,23 +92,26 @@ test('a click during smooth scroll never flashes another link', async ({
     'aria-current',
     'location',
   );
-  // Wait for the scroll to settle: scrollY unchanged for 300ms.
+  // Wait for the scroll to start, then to settle: scrollY unchanged for 300ms.
   await page.evaluate(
-    () =>
+    (start) =>
       new Promise<void>((resolve) => {
-        let last = window.scrollY;
+        let last = start;
         let since = performance.now();
+        let started = false;
         const tick = () => {
           const now = performance.now();
           if (window.scrollY !== last) {
             last = window.scrollY;
             since = now;
+            started = true;
           }
-          if (now - since >= 300) resolve();
+          if (started && now - since >= 300) resolve();
           else requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
       }),
+    0,
   );
   const seen = await page.evaluate(
     () => (window as unknown as { __seen: string[] }).__seen,
@@ -123,16 +126,25 @@ test('a click during smooth scroll never flashes another link', async ({
         document.documentElement.scrollHeight - 2,
     };
   });
-  if (bottomed) {
-    expect(headingTop).toBeLessThanOrEqual(34);
-  } else {
-    expect(Math.abs(headingTop - 32)).toBeLessThanOrEqual(2);
-  }
+  // If this section bottomed out, the bottom rule would make "Results"
+  // current instead. Fail loudly so a layout change is noticed.
+  expect(
+    bottomed,
+    'the page bottomed out at "A year of iteration"; the layout changed',
+  ).toBe(false);
+  expect(Math.abs(headingTop - 32)).toBeLessThanOrEqual(2);
   await expect(current(page)).toHaveCount(1);
   await expect(link(page, 'A year of iteration')).toHaveAttribute(
     'aria-current',
     'location',
   );
+
+  // After the scroll, the highlight follows the page again.
+  await scrollHeadingTo(page, 'my-role', 100);
+  await expect
+    .poll(() => link(page, 'My role').getAttribute('aria-current'))
+    .toBe('location');
+  await expect(current(page)).toHaveCount(1);
 });
 
 test('the last link is current at the bottom of the page', async ({ page }) => {
@@ -167,15 +179,27 @@ test('Enter on a link follows it and focus moves on after the heading', async ({
     'location',
   );
   await page.keyboard.press('Tab');
-  const after = await page.evaluate(() => {
+  const state = await page.evaluate(() => {
     const heading = document.getElementById('key-decisions')!;
+    const navEl = document.querySelector('nav[aria-labelledby]')!;
     const focused = document.activeElement!;
-    return Boolean(
-      heading.compareDocumentPosition(focused) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    return {
+      navBeforeHeading: Boolean(
+        navEl.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+      isBody: focused === document.body,
+      inNav: navEl.contains(focused),
+      afterHeading: Boolean(
+        heading.compareDocumentPosition(focused) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    };
   });
-  expect(after).toBe(true);
+  expect(state.navBeforeHeading).toBe(true);
+  expect(state.isBody).toBe(false);
+  expect(state.inNav).toBe(false);
+  expect(state.afterHeading).toBe(true);
 });
 
 test('back to top returns to the intro and the first link', async ({
@@ -244,8 +268,11 @@ test.describe('reduced motion', () => {
           ),
         ),
     );
-    if (result.bottomed) expect(result.top).toBeLessThanOrEqual(34);
-    else expect(Math.abs(result.top - 32)).toBeLessThanOrEqual(2);
+    if (result.bottomed) {
+      // The heading cannot reach the target, so it sits lower, in view.
+      expect(result.top).toBeGreaterThanOrEqual(30);
+      expect(result.top).toBeLessThan(DESKTOP.height);
+    } else expect(Math.abs(result.top - 32)).toBeLessThanOrEqual(2);
   });
 });
 
@@ -271,7 +298,19 @@ test.describe('without JavaScript', () => {
           ),
       )
       .toEqual(['1', '1', '1', '1']);
+    await expect(nav(page).locator('button')).toHaveCount(0);
     await links.nth(3).click();
     await expect(page).toHaveURL(/#key-decisions$/);
+    await nav(page).getByRole('link', { name: 'Back to top' }).click();
+    await expect(page).toHaveURL(/#top$/);
+    // Smooth scrolling may still be under way.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const r = document.getElementById('top')!.getBoundingClientRect();
+          return r.top >= -1 && r.top < window.innerHeight;
+        }),
+      )
+      .toBe(true);
   });
 });
