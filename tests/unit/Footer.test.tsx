@@ -54,3 +54,53 @@ test('the email link and copy button come before the Résumé link', () => {
   expect(email.compareDocumentPosition(copy) & before).toBeTruthy();
   expect(copy.compareDocumentPosition(resume) & before).toBeTruthy();
 });
+
+const analyticsOf = (element: HTMLElement) =>
+  Object.fromEntries(
+    element
+      .getAttributeNames()
+      .filter((name) => name.startsWith('data-analytics'))
+      .map((name) => [name, element.getAttribute(name)]),
+  );
+
+test('the footer actions report their events from the footer', () => {
+  render(<Footer />);
+  expect(
+    analyticsOf(screen.getByRole('link', { name: /Résumé \(PDF\)/ })),
+  ).toEqual({
+    'data-analytics': 'resume_download',
+    'data-analytics-placement': 'footer',
+  });
+  expect(analyticsOf(screen.getByRole('link', { name: /LinkedIn/ }))).toEqual({
+    'data-analytics': 'profile_click',
+    'data-analytics-profile': 'linkedin',
+    'data-analytics-placement': 'footer',
+  });
+  expect(
+    analyticsOf(screen.getByRole('link', { name: /GitHub · BAByrne/ })),
+  ).toEqual({
+    'data-analytics': 'profile_click',
+    'data-analytics-profile': 'github',
+    'data-analytics-placement': 'footer',
+  });
+  expect(
+    analyticsOf(screen.getByRole('link', { name: site.email.address })),
+  ).toEqual({
+    'data-analytics': 'contact_email',
+    'data-analytics-method': 'link',
+    'data-analytics-placement': 'footer',
+  });
+  expect(
+    analyticsOf(screen.getByRole('button', { name: site.email.copyLabel })),
+  ).toEqual({
+    'data-analytics': 'contact_email',
+    'data-analytics-method': 'copy',
+    'data-analytics-placement': 'footer',
+  });
+});
+
+test('the repository credit carries no analytics attribute', () => {
+  render(<Footer />);
+  const credit = screen.getByRole('link', { name: site.footer.credit });
+  expect(analyticsOf(credit)).toEqual({});
+});

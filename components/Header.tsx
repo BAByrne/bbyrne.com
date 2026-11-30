@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { site } from '../content/site';
+import { analyticsAttributes } from '../lib/analytics';
 import { withBasePath } from '../lib/base-path';
 import { LinkButton } from './Button';
 import { DownloadIcon } from './icons';
@@ -38,6 +39,7 @@ export function Header() {
               size="sm"
               icon={<DownloadIcon />}
               download
+              {...analyticsAttributes({ name: 'resume_download' }, 'header')}
             >
               {site.resume.label}
             </LinkButton>

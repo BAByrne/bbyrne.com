@@ -67,3 +67,10 @@ test('the theme toggle and the menu button are present', () => {
   ).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
 });
+
+test('the Résumé link reports a download from the header', () => {
+  render(<Header />);
+  const link = screen.getAllByRole('link', { name: site.resume.label })[0]!;
+  expect(link).toHaveAttribute('data-analytics', 'resume_download');
+  expect(link).toHaveAttribute('data-analytics-placement', 'header');
+});

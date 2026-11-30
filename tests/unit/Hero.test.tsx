@@ -53,3 +53,37 @@ test('the status and detail both render', () => {
   expect(screen.getByText(site.hero.status)).toBeInTheDocument();
   expect(screen.getAllByText(new RegExp(site.hero.detail)).length).toBe(2);
 });
+
+test('each action reports its event from the hero', () => {
+  render(<Hero />);
+  const links = within(document.getElementById('top')!).getAllByRole('link');
+  const attrs = links.map((link) =>
+    Object.fromEntries(
+      link
+        .getAttributeNames()
+        .filter((name) => name.startsWith('data-analytics'))
+        .map((name) => [name, link.getAttribute(name)]),
+    ),
+  );
+  expect(attrs).toEqual([
+    {
+      'data-analytics': 'resume_download',
+      'data-analytics-placement': 'hero',
+    },
+    {
+      'data-analytics': 'profile_click',
+      'data-analytics-profile': 'linkedin',
+      'data-analytics-placement': 'hero',
+    },
+    {
+      'data-analytics': 'profile_click',
+      'data-analytics-profile': 'github',
+      'data-analytics-placement': 'hero',
+    },
+    {
+      'data-analytics': 'contact_email',
+      'data-analytics-method': 'link',
+      'data-analytics-placement': 'hero',
+    },
+  ]);
+});
