@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./out",
-      "url": ["/"],
+      "url": ["/", "/work/cite-check-report/"],
       "numberOfRuns": 3,
       "settings": { "preset": "desktop" }
     },

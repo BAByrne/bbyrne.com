@@ -1,1 +1,4 @@
-{ "capBytes": 154000, "pages": ["index.html"] }
+{
+  "capBytes": 154000,
+  "pages": ["index.html", "work/cite-check-report/index.html"]
+}
