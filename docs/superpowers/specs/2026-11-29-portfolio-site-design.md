@@ -214,7 +214,7 @@ The LinkedIn URL, GitHub handle, email address and Business Insider article URL 
 
 ## Open items
 
-- **Portrait resolution.** The portrait is 640px wide and shown at up to about 380 CSS px, so slightly under 2x. Accepted unless Brian has a larger original **(Claude's call)**.
+- **Portrait resolution.** Resolved 2026-11-29: Brian supplied a wider original, so the portrait source is 1024×1280 and is served at a true 2x.
 
 ## Left to the builder
 
