@@ -221,3 +221,24 @@ test('the note in My role sits 16px below the paragraph above it', async ({
   const gap = note!.y - (para!.y + para!.height);
   expect(Math.abs(gap - 16)).toBeLessThanOrEqual(1);
 });
+
+for (const [name, viewport] of [
+  ['desktop', DESKTOP],
+  ['mobile', MOBILE],
+] as const) {
+  test(`the back card sits 96px above the footer at ${name} width`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(PATH);
+    await fontsReady(page);
+    const gap = await page.evaluate(() => {
+      const link = document
+        .querySelector('nav[aria-label="More"] a')!
+        .getBoundingClientRect();
+      const footer = document.querySelector('footer#contact')!;
+      return footer.getBoundingClientRect().top - link.bottom;
+    });
+    expect(Math.abs(gap - 96)).toBeLessThanOrEqual(1);
+  });
+}

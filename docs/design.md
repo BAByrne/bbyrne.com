@@ -320,7 +320,7 @@ The step numbers are CSS counters with an empty alternative text, so screen read
 
 ### Back card
 
-`BackCard` closes the page. It is a `<nav>` labelled "More" holding one large link, a `--surface` panel with a border, an 18px radius and 28px padding. It has a mono kicker ("Back"), a 22px semibold label ("All selected work") and an accent left arrow. It links to `/#work` through `withBasePath`, and its strings come from `site.caseStudy`. It has 96px above it. Every case study gets it from the route, so no MDX file repeats it.
+`BackCard` closes the page. It is a `<nav>` labelled "More" holding one large link, a `--surface` panel with a border, an 18px radius and 28px padding. It has a mono kicker ("Back"), a 22px semibold label ("All selected work") and an accent left arrow. It links to `/#work` through `withBasePath`, and its strings come from `site.caseStudy`. It has 96px above and below it. Every case study gets it from the route, so no MDX file repeats it.
 
 ### Adding a case study
 
