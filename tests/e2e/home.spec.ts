@@ -127,7 +127,9 @@ test.describe('reduced motion', () => {
   test('the arrow does not nudge on hover', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
-    await hero(page).getByRole('link', { name: 'LinkedIn' }).hover();
+    const link = hero(page).getByRole('link', { name: 'LinkedIn' });
+    await link.hover();
+    expect(await link.evaluate((n) => n.matches(':hover'))).toBe(true);
     await page.waitForTimeout(400);
     expect(
       await arrow(page).evaluate((n) => getComputedStyle(n).transform),
@@ -298,6 +300,7 @@ test.describe('impact', () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
       await page.locator('#impact').scrollIntoViewIfNeeded();
       await expect(values(page)).toHaveCount(4);
       const measures = await values(page).evaluateAll((nodes) =>
