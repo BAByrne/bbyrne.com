@@ -11,4 +11,8 @@ export const site = {
     label: 'Résumé',
     footerLabel: 'Résumé (PDF)',
   },
+  theme: {
+    toDark: 'Switch to dark theme',
+    toLight: 'Switch to light theme',
+  },
 } as const;

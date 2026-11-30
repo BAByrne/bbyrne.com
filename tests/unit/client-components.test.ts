@@ -3,7 +3,10 @@ import { join, relative } from 'node:path';
 
 // Every file here is shipped to the browser as JavaScript. Later stages add a
 // file to this list only with a stated reason.
-const ALLOWED_CLIENT_COMPONENTS: string[] = [];
+const ALLOWED_CLIENT_COMPONENTS: string[] = [
+  // Switches the theme and remembers the visitor's choice.
+  'components/ThemeToggle.tsx',
+];
 
 const root = process.cwd();
 
