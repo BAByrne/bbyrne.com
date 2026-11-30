@@ -20,6 +20,7 @@ Being built in five stages, each from a written plan and merged through a review
 
 - `pnpm dev`: run the site locally
 - `pnpm test`: run the unit tests
+- `pnpm images`: generate the AVIF and WebP variants in `public/images/` from `assets/images/` (`dev` and `build` run it)
 - `pnpm build`: build the static site into `out/`
 - `pnpm preview`: serve the built site locally
 - `pnpm lint`: lint the code
