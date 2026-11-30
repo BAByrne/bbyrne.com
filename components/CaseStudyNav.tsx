@@ -99,7 +99,13 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
           </li>
         ))}
       </ol>
-      <a href="#top" className={styles.top}>
+      <a
+        href="#top"
+        className={styles.top}
+        onClick={() => {
+          if (items[0]) select(items[0].id);
+        }}
+      >
         <ArrowUpIcon />
         {backToTop}
       </a>

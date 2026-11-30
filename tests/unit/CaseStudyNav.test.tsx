@@ -139,6 +139,32 @@ test('a click holds the highlight while the page scrolls to the target', () => {
   expect(current()).toEqual(['Second']);
 });
 
+test('back to top moves straight to the first link and holds through the scroll', () => {
+  tops = { one: -4000, two: -3000, three: -2000, four: -900, five: 100 };
+  setup();
+  advance(20);
+  expect(current()).toEqual(['Fifth']);
+
+  fireEvent.click(link('Back up'));
+  expect(current()).toEqual(['First']);
+
+  // The page passes sections 4 to 2 on its way up.
+  for (let elapsed = 50; elapsed <= 1000; elapsed += 50) {
+    const y = 4000 - (elapsed / 1000) * 4000;
+    tops = {
+      one: 600 - y,
+      two: 1100 - y,
+      three: 1600 - y,
+      four: 2100 - y,
+      five: 2600 - y,
+    };
+    advance(50);
+    scroll();
+    advance(0);
+    expect(current()).toEqual(['First']);
+  }
+});
+
 test('the last link is current at the bottom of the page', () => {
   setup();
   advance(20);
