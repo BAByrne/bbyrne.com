@@ -48,7 +48,7 @@ export const site = {
   },
   footer: {
     heading: "Let's build something.",
-    lede: "Hiring for a senior or staff front-end / full-stack role? I'd like to hear about it.",
+    lede: "Hiring for a senior, staff or leadership front-end / full-stack role? I'd like to hear about it.",
     copyright: '© Brian Byrne',
     credit: 'Built with Next.js, TypeScript and Claude Code',
   },
