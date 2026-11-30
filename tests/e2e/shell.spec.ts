@@ -29,8 +29,10 @@ async function openMenu(page: Page) {
   await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
 }
 
-async function expectTouchTargets(page: Page) {
-  const targets = header(page).locator('a, button');
+const footer = (page: Page) => page.getByRole('contentinfo');
+
+async function expectTouchTargets(page: Page, region = header(page)) {
+  const targets = region.locator('a, button');
   const count = await targets.count();
   let visible = 0;
   for (let i = 0; i < count; i++) {
@@ -95,6 +97,7 @@ test('no horizontal scroll at 320px with the menu open', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
   await openMenu(page);
+  await footer(page).scrollIntoViewIfNeeded();
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -120,6 +123,43 @@ test('every visible header control is at least 44×44 on desktop', async ({
   await page.goto('/');
   // Brand, five nav links, toggle and Résumé.
   expect(await expectTouchTargets(page)).toBe(8);
+});
+
+test('every visible footer control is at least 44×44 on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  // Résumé, LinkedIn, GitHub and the credit link.
+  expect(await expectTouchTargets(page, footer(page))).toBe(4);
+});
+
+test('every visible footer control is at least 44×44 on desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  expect(await expectTouchTargets(page, footer(page))).toBe(4);
+});
+
+test('the footer GitHub button is named for the breakpoint', async ({
+  page,
+}) => {
+  await page.setViewportSize(MOBILE);
+  await page.goto('/');
+  await expect(
+    footer(page).getByRole('link', { name: 'GitHub', exact: true }),
+  ).toBeVisible();
+  await expect(
+    footer(page).getByRole('link', { name: 'Résumé', exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize(DESKTOP);
+  await expect(
+    footer(page).getByRole('link', { name: 'GitHub · BAByrne', exact: true }),
+  ).toBeVisible();
+  await expect(
+    footer(page).getByRole('link', { name: 'Résumé (PDF)', exact: true }),
+  ).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
