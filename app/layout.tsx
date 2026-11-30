@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import './globals.css';
+import '../styles/tokens.css';
+import '../styles/globals.css';
 
 export const metadata: Metadata = {
   title: 'Brian Byrne — Senior front-end & full-stack engineer',
