@@ -1,0 +1,58 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover),
+    filter var(--dur-hover);
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.md {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.sm {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.primary {
+  gap: 10px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.primary.md {
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.primary:hover {
+  color: var(--on-accent);
+  filter: brightness(1.1);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.secondary:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
