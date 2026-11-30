@@ -1,3 +1,4 @@
+import { About } from '../components/About';
 import { Hero } from '../components/Hero';
 import { Impact } from '../components/Impact';
 import { Skills } from '../components/Skills';
@@ -9,6 +10,7 @@ export default function Home() {
       <Hero />
       <Work />
       <Impact />
+      <About />
       <Skills />
     </>
   );

@@ -329,3 +329,43 @@ test.describe('impact', () => {
     expect(tops[2]).toBeGreaterThan(tops[0]!);
   });
 });
+
+test('sections appear in order and every nav target exists once', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('main h2')).toHaveText([
+    'Selected work',
+    'Impact, by the numbers',
+    'About',
+    'Skills',
+  ]);
+  for (const id of ['work', 'impact', 'about', 'skills', 'contact']) {
+    await expect(page.locator(`#${id}`)).toHaveCount(1);
+  }
+});
+
+test.describe('about', () => {
+  test('mobile: the headshot is 88×88 beside the heading; caption and facts are hidden', async ({
+    page,
+  }) => {
+    await page.setViewportSize(MOBILE);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const about = page.locator('#about');
+    await about.scrollIntoViewIfNeeded();
+    const img = about.locator('img');
+    const heading = about.getByRole('heading', { level: 2 });
+    await expect
+      .poll(() => img.evaluate((n) => n.getBoundingClientRect().width))
+      .toBe(88);
+    const i = (await img.boundingBox())!;
+    const h = (await heading.boundingBox())!;
+    expect(i.height).toBeCloseTo(88, 0);
+    expect(h.y).toBeLessThan(i.y + i.height);
+    expect(h.y + h.height).toBeGreaterThan(i.y);
+    expect(h.x).toBeGreaterThan(i.x + i.width - 1);
+    await expect(about.locator('figcaption')).toBeHidden();
+    await expect(about.locator('dl')).toBeHidden();
+  });
+});
