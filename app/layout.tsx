@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { Analytics } from '../components/Analytics';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { site } from '../content/site';
@@ -28,6 +29,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <Analytics
+          measurementId={site.analytics.measurementId}
+          hosts={site.analytics.hosts}
+          enabled={process.env.NODE_ENV === 'production'}
+        />
       </head>
       <body>
         <a className="skip-link" href="#main">

@@ -12,6 +12,10 @@ export const site = {
   name: 'Brian Byrne',
   url: 'https://bbyrne.com',
   mark: 'BB',
+  analytics: {
+    measurementId: 'G-VWMVRFQVS1',
+    hosts: ['bbyrne.com', 'www.bbyrne.com', 'babyrne.github.io'],
+  },
   metadata: {
     title: 'Brian Byrne — Senior front-end & full-stack engineer',
     description:

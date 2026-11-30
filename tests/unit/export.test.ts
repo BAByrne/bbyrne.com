@@ -157,3 +157,19 @@ describe('sitemap and robots', () => {
     expect(txt).toContain('Sitemap: https://bbyrne.com/sitemap.xml');
   });
 });
+
+describe('analytics loader', () => {
+  const html = () => readFileSync('out/index.html', 'utf8');
+
+  it('is inline with the real id and no config command', () => {
+    expect(html()).toContain('G-VWMVRFQVS1');
+    expect(html()).toContain('gtag/js?id=');
+    expect(html()).not.toMatch(/gtag\(\s*["']config["']/);
+  });
+
+  it('never puts the tag in the initial HTML', () => {
+    expect(html()).not.toMatch(
+      /<script\b[^>]*\bsrc="[^"]*googletagmanager\.com/,
+    );
+  });
+});
