@@ -163,6 +163,8 @@ export function caseStudyCard(fm: CaseStudyFrontmatter): ReactElement {
           fontWeight: 600,
           letterSpacing: '-0.04em',
           lineHeight: 1.06,
+          // Satori ignores lineClamp on flex elements, so this one is a block.
+          display: 'block',
           lineClamp: 2,
         },
         fm.title,
@@ -173,6 +175,7 @@ export function caseStudyCard(fm: CaseStudyFrontmatter): ReactElement {
           fontSize: 34,
           lineHeight: 1.45,
           color: MUTED,
+          display: 'block',
           lineClamp: 3,
         },
         fm.lede,

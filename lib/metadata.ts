@@ -48,7 +48,7 @@ export function pageMetadata({
       card: 'summary_large_image',
       title,
       description,
-      ...(ogImage && { images: [ogImage.url] }),
+      ...(ogImage && { images: [{ url: ogImage.url, alt: ogImage.alt }] }),
     },
   };
 }

@@ -18,7 +18,11 @@ export const metadata: Metadata = {
   // Setting icons replaces the app/icon.svg file convention, so both are
   // listed here, with the base path that the convention would have added.
   icons: {
-    icon: withBasePath('/icon.svg'),
+    icon: {
+      url: withBasePath('/icon.svg'),
+      type: 'image/svg+xml',
+      sizes: 'any',
+    },
     apple: withBasePath('/apple-icon.png'),
   },
 };

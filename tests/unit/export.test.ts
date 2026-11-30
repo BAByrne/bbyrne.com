@@ -16,6 +16,7 @@ test('home page declares an icon that exists in the export', () => {
   const html = readFileSync('out/index.html', 'utf8');
   const link = html.match(/<link\b[^>]*\brel="icon"[^>]*>/)?.[0];
   expect(link).toBeDefined();
+  expect(link).toContain('type="image/svg+xml"');
   const href = /\bhref="([^"?#]+)/.exec(link ?? '')?.[1];
   expect(href).toBeDefined();
   expect(existsSync(`out${href}`)).toBe(true);
@@ -194,6 +195,9 @@ test.each([
   expect(metaContent(html, 'og:image:width')).toBe('1200');
   expect(metaContent(html, 'og:image:height')).toBe('630');
   expect(metaContent(html, 'og:image:alt')).toBeTruthy();
+  expect(metaContent(html, 'twitter:image:alt')).toBe(
+    metaContent(html, 'og:image:alt'),
+  );
 });
 
 test('every page links an Apple touch icon that exists in the export', () => {

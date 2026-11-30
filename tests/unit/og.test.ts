@@ -9,7 +9,12 @@ import {
   caseStudySlugs,
   type CaseStudyFrontmatter,
 } from '../../lib/case-studies';
-import { caseStudyCard, generateOgImages, homeCard } from '../../scripts/og.ts';
+import {
+  caseStudyCard,
+  generateOgImages,
+  homeCard,
+  renderPng,
+} from '../../scripts/og.ts';
 
 const fixture: CaseStudyFrontmatter = {
   title: 'Fixture Title',
@@ -58,6 +63,9 @@ describe('card text', () => {
     );
     expect(find(card, fixture.title)?.props.style?.lineClamp).toBe(2);
     expect(find(card, fixture.lede)?.props.style?.lineClamp).toBe(3);
+    // Satori ignores lineClamp on flex elements, so both must be blocks.
+    expect(find(card, fixture.title)?.props.style?.display).toBe('block');
+    expect(find(card, fixture.lede)?.props.style?.display).toBe('block');
   });
 
   it('puts the name and domain on the home card', () => {
@@ -90,5 +98,29 @@ describe('generateOgImages', () => {
         touch ? [180, 180] : [1200, 630],
       );
     }
+  }, 30_000);
+});
+
+describe('line clamps', () => {
+  const footerBand = async (fm: CaseStudyFrontmatter) => {
+    const png = await renderPng(caseStudyCard(fm), {
+      width: 1200,
+      height: 630,
+    });
+    return sharp(png)
+      .extract({ left: 0, top: 540, width: 1200, height: 90 })
+      .raw()
+      .toBuffer();
+  };
+
+  it('keeps the footer row in place when the title and lede are overlong', async () => {
+    const long = {
+      ...fixture,
+      title: 'An extremely long fixture title '.repeat(8),
+      lede: 'An extremely long fixture lede sentence. '.repeat(20),
+    };
+    const short = await footerBand(fixture);
+    const clamped = await footerBand(long);
+    expect(clamped.equals(short)).toBe(true);
   }, 30_000);
 });

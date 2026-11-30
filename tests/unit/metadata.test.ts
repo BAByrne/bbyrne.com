@@ -42,7 +42,7 @@ describe('pageMetadata', () => {
       card: 'summary_large_image',
       title: 'T',
       description: 'D',
-      images: [image.url],
+      images: [{ url: image.url, alt: 'A' }],
     });
   });
 
