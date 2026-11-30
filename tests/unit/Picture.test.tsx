@@ -20,7 +20,7 @@ test('renders AVIF before WebP with w descriptors and the base path', () => {
     'srcset',
     '/bbyrne.com/images/citeCheck-800.avif 800w, /bbyrne.com/images/citeCheck-1600.avif 1600w',
   );
-  expect(avif).toHaveAttribute('sizes', '(max-width: 899px) 100vw, 480px');
+  expect(avif).toHaveAttribute('sizes', '(max-width: 1040px) 100vw, 480px');
   expect(webp).toHaveAttribute('type', 'image/webp');
 });
 
