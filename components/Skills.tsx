@@ -4,12 +4,12 @@ import styles from './Skills.module.css';
 
 export function Skills() {
   return (
-    <section
-      id="skills"
-      aria-labelledby="skills-title"
-      className={styles.skills}
-    >
-      <div className="container">
+    <div className="container">
+      <section
+        id="skills"
+        aria-labelledby="skills-title"
+        className={styles.skills}
+      >
         <h2 id="skills-title" className={styles.heading}>
           {site.skills.heading}
         </h2>
@@ -30,7 +30,7 @@ export function Skills() {
             </div>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

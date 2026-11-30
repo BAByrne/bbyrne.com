@@ -357,6 +357,31 @@ test('sections appear in order and every nav target exists once', async ({
   }
 });
 
+test.describe('skills', () => {
+  for (const size of [{ width: 1440, height: 900 }, MOBILE]) {
+    test(`the divider sits on the content box at ${size.width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const skills = page.locator('#skills');
+      await skills.scrollIntoViewIfNeeded();
+      const section = (await skills.boundingBox())!;
+      const heading = (await skills
+        .getByRole('heading', { level: 2 })
+        .boundingBox())!;
+      const grid = (await skills
+        .locator('h3')
+        .first()
+        .locator('../..')
+        .boundingBox())!;
+      expect(Math.abs(section.x - heading.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(section.width - grid.width)).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
 test.describe('about', () => {
   test('mobile: the headshot is 88×88 beside the heading; caption and facts are hidden', async ({
     page,
