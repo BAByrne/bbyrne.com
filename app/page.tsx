@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <div className="container">
       <h1 className={styles.hero}>{site.name}</h1>
-      <p>Senior front-end &amp; full-stack engineer. New site in progress.</p>
+      <p>{site.placeholder.lede}</p>
     </div>
   );
 }

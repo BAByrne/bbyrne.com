@@ -47,4 +47,11 @@ export const site = {
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
   },
+  placeholder: {
+    lede: 'Senior front-end & full-stack engineer. New site in progress.',
+  },
+  notFound: {
+    heading: 'Page not found',
+    linkLabel: 'Back to the home page',
+  },
 } as const;
