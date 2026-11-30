@@ -19,9 +19,9 @@ Light is the default. Dark applies through a `dark` class on `<html>`. Both them
 | `--accent`    | `#2f49e8` | `#8c9bff` | Primary buttons, hover colour for links, the focus ring   |
 | `--on-accent` | `#ffffff` | `#0d0e11` | Text and icons on an accent background                    |
 
-Contrast notes, from `tokens.css`:
+Contrast notes:
 
-- Light: `--muted` on `--bg` is 7:1. `--accent` on `--bg` is 6:1. White text on `--accent` is 6.5:1.
+- Light: `--muted` on `--bg` is 6.8:1 (AA). `--accent` on `--bg` is 6:1. White text on `--accent` is 6.5:1.
 - Dark: `--muted` on `--bg` is 7.5:1. `--accent` on `--bg` is 7.5:1.
 
 `color-scheme` is set to `light` or `dark` with the theme, so form controls and scrollbars match.
@@ -85,7 +85,7 @@ Motion is CSS only. Under `prefers-reduced-motion: reduce`, `tokens.css` sets bo
 - **OS preference until the visitor chooses.** With nothing stored, the site follows `prefers-color-scheme`, including live changes while the page is open.
 - **The stored choice.** Pressing the theme toggle applies the other theme and stores `light` or `dark` under the `theme` key in `localStorage`. From then on the stored value wins and OS changes are ignored. A missing, invalid or blocked store is treated as no choice, and a failed write still applies the theme to the current page.
 - **The head script.** `lib/theme-script.ts` is an inline script in `<head>`. It runs before first paint and adds two classes to `<html>`: `js`, always, and `dark` when the stored theme is dark or, with no stored theme, the OS prefers dark. Because it runs before paint, there is no flash of the wrong theme. It is written in ES5, is self-contained, and mirrors `readStoredTheme()` and `systemTheme()` in `lib/theme.ts`. `<html>` carries `suppressHydrationWarning` because the script changes its classes before React hydrates.
-- **Without JavaScript.** The head script does not run, so there is no `dark` class and the site renders in the light theme. There is also no `js` class, which drives the next two behaviours: the theme toggle and the menu button are hidden, since neither could work, and on small screens the mobile nav shows as a plain, always-open list of links. Visitors without JavaScript can still reach every section.
+- **Without JavaScript.** The head script does not run, so there is no `dark` class and the site renders in the light theme. There is also no `js` class, which drives the next two behaviours: the theme toggle and the menu button are hidden, since neither could work, and on small screens the mobile nav shows as a plain, always-open list of links. Visitors without JavaScript can still reach every section. If the head script has run but the page's JavaScript then fails to load, the menu button and theme toggle show but stay inert. This is an accepted trade-off: hiding them until hydration would shift the mobile layout.
 
 `lib/theme.ts` holds the logic (read, apply, choose, follow the system). `ThemeToggle` and `MobileMenu` are the only client components.
 
@@ -98,13 +98,13 @@ Motion is CSS only. Under `prefers-reduced-motion: reduce`, `tokens.css` sets bo
 A flex row inside `.container`, with a hairline bottom border. From left to right: the brand, the primary nav, and the actions.
 
 - **Brand.** A 32px rounded square in `--ink` with the initials in mono, then the name. It links to the home page.
-- **Primary nav (900px and above).** Five anchor links to home page sections, in `--muted`, turning `--ink` on hover.
+- **Primary nav (900px and above).** Five anchor links to home page sections, in `--muted`, turning `--ink` on hover. They are plain `<a>` elements with `withBasePath`, not `next/link`, so the browser's own fragment navigation moves the keyboard focus starting point to the section: the next Tab continues from there. The brand link uses `next/link`.
 - **Actions.** The theme toggle and a small secondary Résumé download button.
 - **Below 900px.** The nav and the Résumé button are hidden, the brand shrinks slightly and the menu button appears (with JavaScript). The toggle stays.
 
 ### Theme toggle
 
-A 44px round outline button. It shows a moon in light theme and a sun in dark theme, chosen by CSS from the class on `<html>`, so the icon is right before hydration. Its accessible name says which theme it switches to. Hover darkens the border to `--ink`. It is hidden until the `js` class is present.
+A 44px round outline button. It shows a moon in light theme and a sun in dark theme, chosen by CSS from the class on `<html>`, so the icon is right before hydration. Its accessible name says which theme it switches to. Hover strengthens the border to `--ink`. It is hidden until the `js` class is present.
 
 ### Mobile menu
 
@@ -113,7 +113,7 @@ A 44px round outline button with a menu icon, and a vertical nav list beneath th
 - **Closed** (with JavaScript): the list is hidden.
 - **Open**: the list shows as a full-width column, each link in 20px medium weight with a divider between links.
 - **Escape** closes the menu and returns focus to the button.
-- **Choosing a link** closes the menu.
+- **Choosing a link** closes the menu. The links are plain anchors, like the desktop nav, so keyboard focus continues from the chosen section.
 - **Without JavaScript**: no button, and the list is always shown (below 900px).
 
 ### Footer
@@ -131,7 +131,7 @@ A top-bordered block with the contact anchor (`id="contact"`), the closing headi
 | Option    | Values                          | Effect                                                         |
 | --------- | ------------------------------- | -------------------------------------------------------------- |
 | `variant` | `primary`                       | Accent background, `--on-accent` text. Hover brightens it      |
-| `variant` | `secondary` (default)           | Transparent with a `--line` border. Hover darkens the border to `--ink` |
+| `variant` | `secondary` (default)           | Transparent with a `--line` border. Hover strengthens the border to `--ink` |
 | `size`    | `md` (default)                  | 52px minimum height. Primary is slightly larger: 16px text, 24px side padding |
 | `size`    | `sm`                            | 44px minimum height, 18px side padding                         |
 
