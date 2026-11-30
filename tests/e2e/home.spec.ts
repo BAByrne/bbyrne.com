@@ -275,3 +275,57 @@ for (const [name, size] of [
     expect(await expectTouchTargets(work(page))).toBeGreaterThan(0);
   });
 }
+
+test.describe('impact', () => {
+  const values = (page: Page) => page.locator('#impact li > span:nth-child(2)');
+  const widths = [1440, 1280, 1024, 900, 899, 390, 320];
+
+  for (const width of widths) {
+    test(`stat values stay on one line and inside their card at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.locator('#impact').scrollIntoViewIfNeeded();
+      await expect(values(page)).toHaveCount(4);
+      const measures = await values(page).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const el = node as HTMLElement;
+          const style = getComputedStyle(el);
+          const card = getComputedStyle(el.parentElement!);
+          const content =
+            el.parentElement!.clientWidth -
+            parseFloat(card.paddingLeft) -
+            parseFloat(card.paddingRight);
+          return {
+            text: el.textContent,
+            height: el.getBoundingClientRect().height,
+            lineHeight:
+              style.lineHeight === 'normal'
+                ? parseFloat(style.fontSize) * 1.2
+                : parseFloat(style.lineHeight),
+            scrollWidth: el.scrollWidth,
+            content,
+          };
+        }),
+      );
+      for (const m of measures) {
+        expect(m.height, m.text ?? '').toBeLessThan(m.lineHeight * 1.5);
+        expect(m.scrollWidth, m.text ?? '').toBeLessThanOrEqual(m.content);
+      }
+    });
+  }
+
+  test('the stats form two columns at 390px', async ({ page }) => {
+    await page.setViewportSize(MOBILE);
+    await page.goto('/');
+    await page.locator('#impact').scrollIntoViewIfNeeded();
+    const tops = await page
+      .locator('#impact li')
+      .evaluateAll((nodes) =>
+        nodes.map((n) => Math.round(n.getBoundingClientRect().top + scrollY)),
+      );
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBeGreaterThan(tops[0]!);
+  });
+});
