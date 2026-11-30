@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { images } from '../content/images';
 import type { Project } from '../content/projects';
 import { site } from '../content/site';
@@ -5,7 +6,7 @@ import { Arrow } from './Arrow';
 import { Picture } from './Picture';
 import styles from './WorkCard.module.css';
 
-const { rows } = site.work;
+const { rows, caseStudyLabel, caseStudyShortLabel } = site.work;
 
 export function WorkCard({ project }: { project: Project }) {
   const featured = project.layout === 'featured';
@@ -56,8 +57,18 @@ export function WorkCard({ project }: { project: Project }) {
             ))}
           </ul>
         )}
-        {project.links.length > 0 && (
+        {(project.caseStudy || project.links.length > 0) && (
           <div className={styles.links}>
+            {project.caseStudy && (
+              <Link
+                href={`/work/${project.caseStudy}/`}
+                className={`${styles.link} ${styles.caseLink}`}
+              >
+                <span className={styles.long}>{caseStudyLabel}</span>
+                <span className={styles.short}>{caseStudyShortLabel}</span>
+                <Arrow direction="right" />
+              </Link>
+            )}
             {project.links.map((link) => (
               <a key={link.href} href={link.href} className={styles.link}>
                 {link.label}

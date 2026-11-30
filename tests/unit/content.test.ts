@@ -5,7 +5,7 @@ import { projects } from '@/content/projects';
 import { site } from '@/content/site';
 import { skillGroups } from '@/content/skills';
 import { stats } from '@/content/stats';
-import { parseFrontmatter } from '@/lib/case-studies';
+import { caseStudySlugs, parseFrontmatter } from '@/lib/case-studies';
 
 const WORK_DIR = 'content/work';
 const caseStudyFiles = readdirSync(WORK_DIR).filter((f) => f.endsWith('.mdx'));
@@ -52,6 +52,18 @@ describe('projects', () => {
       false,
       false,
       false,
+    ]);
+  });
+});
+
+describe('case-study links', () => {
+  it('points only at real case studies, and only on the featured project', () => {
+    const slugs = caseStudySlugs();
+    for (const p of projects) {
+      if (p.caseStudy) expect(slugs).toContain(p.caseStudy);
+    }
+    expect(projects.filter((p) => p.caseStudy).map((p) => p.id)).toEqual([
+      'cite-check-report',
     ]);
   });
 });

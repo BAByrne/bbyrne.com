@@ -134,6 +134,23 @@
   text-underline-offset: 4px;
 }
 
+.links .link {
+  color: var(--muted);
+}
+
+.links .link:hover {
+  color: var(--accent);
+}
+
+.links .caseLink {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.short {
+  display: none;
+}
+
 .figure {
   align-self: center;
   min-width: 0;
@@ -199,6 +216,14 @@
 
   .row {
     gap: 4px;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
   }
 
   .tags {

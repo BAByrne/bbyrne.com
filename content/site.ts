@@ -81,6 +81,8 @@ export const site = {
     heading: 'Selected work',
     kicker: 'problem → build → outcome',
     rows: { problem: 'Problem', built: 'Built', outcome: 'Outcome' },
+    caseStudyLabel: 'Read the case study',
+    caseStudyShortLabel: 'Case study',
   },
   impact: { heading: 'Impact, by the numbers' },
   about: {
