@@ -274,7 +274,7 @@ A top section with 40px of padding and a `scroll-margin-top` of 32px, so "Back t
 - **Kicker.** Mono, 13px, uppercase, muted.
 - **h1.** `id="case-study-title"`, `clamp(42px, 6vw, 80px)`, weight 600, tracking -0.04em, leading 1.02.
 - **Lede.** Muted, `clamp(19px, 1.8vw, 23px)`, up to 760px wide.
-- **Meta row.** A definition list between two hairlines, in auto-fit columns with a 190px minimum and a 24px gap. Each item has a mono uppercase label over a 16px medium value. An item with an `href` renders its value as an accent link, 44px tall.
+- **Meta row.** A definition list between two hairlines, in auto-fit columns with a 190px minimum and a 24px gap. Each item has a mono uppercase label over a 16px medium value with a 1.45 line height. An item with an `href` renders its value as a link, 44px tall, in the global link colour (`--ink`, `--accent` on hover).
 
 The kicker, h1, lede and meta row use the shared `rise` entrance, staggered at 0, 80, 160 and 240ms. The back link does not animate.
 
@@ -284,7 +284,7 @@ The kicker, h1, lede and meta row use the shared `rise` entrance, staggered at 0
 
 ### Summary cards
 
-`CaseStudySummary` is a `<section>` labelled "Summary", with three cards: Problem, What I built and Outcome. The grid is auto-fit with a 280px minimum and a 16px gap, so it is three across on wide screens and stacks when narrow. A card is a `--surface` panel with a `--line` border, a 16px radius and 24px padding: a mono uppercase muted label (an h2) over 17px text. The section has 80px below it.
+`CaseStudySummary` is a `<section>` labelled "Summary", with three cards: Problem, What I built and Outcome. The grid is auto-fit with a 280px minimum and a 16px gap, so it is three across on wide screens and stacks when narrow. A card is a `--surface` panel with a `--line` border, a 16px radius and 24px padding: a mono uppercase muted label (an h2, 0.08em tracking) over 17px text. The section has 80px below it.
 
 ### The nav and the prose
 
