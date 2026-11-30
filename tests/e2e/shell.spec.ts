@@ -10,6 +10,11 @@ const header = (page: Page) => page.getByRole('banner');
 const desktopNav = (page: Page) => header(page).locator('nav').first();
 const menuButton = (page: Page) =>
   page.getByRole('button', { name: 'Menu', includeHidden: true });
+const themeToggle = (page: Page) =>
+  page.getByRole('button', {
+    name: 'Switch to dark theme',
+    includeHidden: true,
+  });
 const resumeLink = (page: Page) =>
   header(page).getByRole('link', { name: 'Résumé', includeHidden: true });
 
@@ -115,17 +120,25 @@ test('every visible header control is at least 44×44 on desktop', async ({
 });
 
 test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false, viewport: MOBILE });
+  test.use({ javaScriptEnabled: false });
 
-  test('the menu links are a plain visible list with no menu button', async ({
+  test('the menu links are a plain visible list with no dead buttons', async ({
     page,
   }) => {
+    await page.setViewportSize(MOBILE);
     await page.goto('/');
     const nav = header(page).locator('nav').nth(1);
     await expect(nav.getByRole('link')).toHaveText(SECTIONS);
     for (const link of await nav.getByRole('link').all())
       await expect(link).toBeVisible();
     await expect(menuButton(page)).toBeHidden();
+    await expect(themeToggle(page)).toBeHidden();
+  });
+
+  test('desktop has no dead theme toggle', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    await expect(themeToggle(page)).toBeHidden();
   });
 });
 

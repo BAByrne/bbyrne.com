@@ -1,5 +1,7 @@
+/* Without JavaScript the toggle could not work, so it shows only once the
+   head script has added the js class. */
 .toggle {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -12,6 +14,10 @@
   color: var(--ink);
   cursor: pointer;
   transition: border-color var(--dur-hover);
+}
+
+:global(.js) .toggle {
+  display: inline-flex;
 }
 
 .toggle:hover {
