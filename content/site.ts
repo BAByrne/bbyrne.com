@@ -73,7 +73,7 @@ export const site = {
       {
         label: 'Earlier',
         name: 'Vieux & Associates',
-        detail: 'Component library',
+        detail: 'Cloud flood-management platform',
       },
     ],
   },
@@ -86,7 +86,7 @@ export const site = {
   about: {
     heading: 'About',
     paragraphs: [
-      "I'm a senior front-end and full-stack engineer, working remotely since 2019. At Clearbrief I owned features end to end — UX, API and UI — for legal-tech software used by thousands of firms. Before that I built design-system components at AWS and a component library from scratch at Vieux & Associates.",
+      "I'm a senior front-end and full-stack engineer, working remotely since 2019. At Clearbrief I owned features end to end — UX, API and UI — for legal-tech software used by thousands of firms. Before that I built design-system components at AWS and a cloud flood-management platform at Vieux & Associates, including its component library from scratch.",
       "I came to engineering from web and motion design. That's where my care for UX, motion and component craft comes from — I like interfaces that feel considered all the way down to the focus ring.",
     ],
     caption: ['Brian Byrne', 'Front end & full stack'],
