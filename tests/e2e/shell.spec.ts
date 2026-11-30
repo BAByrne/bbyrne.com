@@ -39,10 +39,16 @@ async function expectTouchTargets(page: Page, region = header(page)) {
     const target = targets.nth(i);
     if (!(await target.isVisible())) continue;
     visible++;
-    const box = (await target.boundingBox())!;
-    const name = await target.evaluate(
-      (node) => node.getAttribute('aria-label') ?? node.textContent,
-    );
+    // Measured in the page: Playwright's boundingBox() in Firefox derives the
+    // size from float32 screen coordinates, which can report a 44px control
+    // as 43.99994px far from the left edge.
+    const { box, name } = await target.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return {
+        box: { width: rect.width, height: rect.height },
+        name: node.getAttribute('aria-label') ?? node.textContent,
+      };
+    });
     expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
     expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
   }
