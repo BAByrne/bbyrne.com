@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { site } from '../content/site';
 import { LinkButton } from './Button';
 import { DownloadIcon } from './icons';
+import { MobileMenu } from './MobileMenu';
 import { ThemeToggle } from './ThemeToggle';
 import styles from './Header.module.css';
 
@@ -35,6 +36,11 @@ export function Header() {
             </LinkButton>
           </span>
         </div>
+        <MobileMenu
+          items={site.nav}
+          label={site.menuLabel}
+          navLabel={site.navLabel}
+        />
       </header>
     </div>
   );

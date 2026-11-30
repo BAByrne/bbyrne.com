@@ -60,9 +60,10 @@ test('the Résumé link downloads the PDF', () => {
   expect(resume).toHaveAttribute('download');
 });
 
-test('the theme toggle is present', () => {
+test('the theme toggle and the menu button are present', () => {
   render(<Header />);
   expect(
     screen.getByRole('button', { name: 'Switch to dark theme' }),
   ).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
 });
