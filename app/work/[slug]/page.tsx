@@ -49,6 +49,10 @@ export async function generateMetadata({
     description: frontmatter.lede,
     path: `/work/${slug}/`,
     type: 'article',
+    image: {
+      path: `/og/${slug}.png`,
+      alt: site.og.caseStudyAlt(frontmatter.title),
+    },
   });
 }
 

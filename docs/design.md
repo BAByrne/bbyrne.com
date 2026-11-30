@@ -338,6 +338,18 @@ Add one file, `content/work/<slug>.mdx`, and, to link it from home, set `caseStu
 
 The body is Markdown with the components above. Each `##` heading starts a section and becomes a nav item, so use `##` for sections only and `###` or the components for anything below one. Headings inside fenced code are ignored.
 
+## Open Graph cards and icons
+
+Link previews and the Apple touch icon are PNG files written by `scripts/og.ts` into `public/`: `og/home.png`, `og/<slug>.png` for each case study, and `apple-icon.png`. `dev` and `build` run it (`pnpm og`), and the output is git-ignored. A script renders them because Next's `opengraph-image` and `apple-icon` file conventions export files with no extension, which link-preview crawlers can reject and which lose the Pages base path. The script uses `ImageResponse` from `next/og` with the Geist Regular and SemiBold and Geist Mono Regular font files. Pages pass the card to `pageMetadata` as `image`, and the layout sets `icons.apple`.
+
+Satori cannot read CSS variables, so the script copies the light theme's `--bg`, `--ink`, `--muted`, `--accent` and `--line`, each with a comment naming its token. Both cards are 1200 by 630 with 72px padding on `--bg`.
+
+- **Home card.** The BB mark and name at the top. The hero title in 76px semibold, then the muted line below it. At the bottom, the availability status in a bordered mono pill with an accent dot, and the domain in mono. Text comes from `site.name`, `site.mark`, `site.hero` and `site.og`.
+- **Case-study card.** The kicker in mono and accent, the title in 76px semibold (clamped to 2 lines), and the lede in 34px muted ink (clamped to 3 lines), all from the frontmatter. The mark, name and domain sit at the bottom.
+- **Touch icon.** The header's BB mark filling a 180px square in `--ink`, with no rounded corners because iOS rounds them.
+
+The alt text is `site.og.homeAlt` and `site.og.caseStudyAlt(title)`.
+
 ## Not yet built
 
 Nothing is outstanding. Later stages are listed in the spec.

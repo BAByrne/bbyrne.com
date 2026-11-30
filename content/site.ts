@@ -19,7 +19,16 @@ export const site = {
   metadata: {
     title: 'Brian Byrne — Senior front-end & full-stack engineer',
     description:
-      'Portfolio of Brian Byrne, senior front-end and full-stack engineer.',
+      'Senior front-end & full-stack engineer — React, TypeScript, design systems. Product UI at AWS and Clearbrief. Open to leadership, senior & staff roles.',
+  },
+  // Link-preview cards, rendered to PNG by scripts/og.ts. The rest of their
+  // text is hero.title, hero.status, name and mark.
+  og: {
+    tagline: 'React, TypeScript, design systems.',
+    domain: 'bbyrne.com',
+    homeAlt:
+      'Brian Byrne, senior front-end and full-stack engineer: React, TypeScript, design systems. Open to leadership, senior and staff roles.',
+    caseStudyAlt: (title: string) => `${title}: a case study by Brian Byrne`,
   },
   skipLink: 'Skip to content',
   nav,

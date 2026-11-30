@@ -173,3 +173,37 @@ describe('analytics loader', () => {
     );
   });
 });
+
+function metaContent(html: string, key: string): string | undefined {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+    if (!new RegExp(`\\b(property|name)="${key}"`).test(tag)) continue;
+    return /\bcontent="([^"]*)"/.exec(tag)?.[1];
+  }
+  return undefined;
+}
+
+test.each([
+  ['out/index.html', 'home'],
+  [CASE_STUDY, 'cite-check-report'],
+])('%s has a link-preview card that exists in the export', (page, name) => {
+  const html = readFileSync(page, 'utf8');
+  const url = `https://bbyrne.com/og/${name}.png`;
+  expect(metaContent(html, 'og:image')).toBe(url);
+  expect(metaContent(html, 'twitter:image')).toBe(url);
+  expect(existsSync(`out/og/${name}.png`)).toBe(true);
+  expect(metaContent(html, 'og:image:width')).toBe('1200');
+  expect(metaContent(html, 'og:image:height')).toBe('630');
+  expect(metaContent(html, 'og:image:alt')).toBeTruthy();
+});
+
+test('every page links an Apple touch icon that exists in the export', () => {
+  for (const page of PAGES) {
+    const html = readFileSync(page, 'utf8');
+    const link = html.match(/<link\b[^>]*\brel="apple-touch-icon"[^>]*>/)?.[0];
+    expect(link, page).toBeDefined();
+    const href = /\bhref="([^"?#]+)/.exec(link ?? '')?.[1] ?? '';
+    const path = href.replace(/^https:\/\/bbyrne\.com/, '');
+    expect(path).toMatch(/^\//);
+    expect(existsSync(`out${path}`), page).toBe(true);
+  }
+});

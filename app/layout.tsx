@@ -6,6 +6,7 @@ import { Analytics } from '../components/Analytics';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { site } from '../content/site';
+import { withBasePath } from '../lib/base-path';
 import { THEME_SCRIPT } from '../lib/theme-script';
 import '../styles/tokens.css';
 import '../styles/globals.css';
@@ -14,6 +15,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: site.metadata.title,
   description: site.metadata.description,
+  // Setting icons replaces the app/icon.svg file convention, so both are
+  // listed here, with the base path that the convention would have added.
+  icons: {
+    icon: withBasePath('/icon.svg'),
+    apple: withBasePath('/apple-icon.png'),
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

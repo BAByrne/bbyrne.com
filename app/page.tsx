@@ -11,6 +11,7 @@ export const metadata = pageMetadata({
   description: site.metadata.description,
   path: '/',
   type: 'website',
+  image: { path: '/og/home.png', alt: site.og.homeAlt },
 });
 
 export default function Home() {

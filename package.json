@@ -8,8 +8,9 @@
   },
   "scripts": {
     "images": "node scripts/images.ts",
-    "dev": "pnpm images && next dev",
-    "build": "pnpm images && next build",
+    "og": "node scripts/og.ts",
+    "dev": "pnpm images && pnpm og && next dev",
+    "build": "pnpm images && pnpm og && next build",
     "lint": "eslint --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
