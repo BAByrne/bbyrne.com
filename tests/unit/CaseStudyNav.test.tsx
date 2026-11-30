@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { CaseStudyNav } from '../../components/CaseStudyNav';
 
@@ -158,4 +159,37 @@ test('unmounting removes the listeners and cancels a pending frame', () => {
   expect(removed).toContain('scroll');
   expect(removed).toContain('resize');
   expect(cancel).toHaveBeenCalled();
+});
+
+test('the highlight appears and tracks scrolling under Strict Mode', () => {
+  for (const { id } of items) {
+    const heading = document.createElement('h2');
+    heading.id = id;
+    heading.getBoundingClientRect = () =>
+      ({ top: tops[id] }) as unknown as DOMRect;
+    document.body.append(heading);
+  }
+  render(
+    <StrictMode>
+      <CaseStudyNav items={items} heading={HEADING} backToTop="Back up" />
+    </StrictMode>,
+  );
+  advance(20);
+  expect(current()).toEqual(['First']);
+  tops = { one: -400, two: 100, three: 600, four: 1100, five: 1600 };
+  scrollAndFrame();
+  expect(current()).toEqual(['Second']);
+});
+
+test('a new items array keeps tracking scrolling', () => {
+  const { rerender } = setup();
+  scroll();
+  rerender(
+    <CaseStudyNav items={[...items]} heading={HEADING} backToTop="Back up" />,
+  );
+  advance(20);
+  expect(current()).toEqual(['First']);
+  tops = { one: -400, two: 100, three: 600, four: 1100, five: 1600 };
+  scrollAndFrame();
+  expect(current()).toEqual(['Second']);
 });

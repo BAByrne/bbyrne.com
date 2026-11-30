@@ -66,6 +66,8 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
       if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+      // Without this, a re-run of the effect would see a stale pending frame.
+      frame.current = undefined;
     };
   }, [items]);
 
@@ -98,8 +100,8 @@ export function CaseStudyNav({ items, heading, backToTop }: Props) {
         ))}
       </ol>
       <a href="#top" className={styles.top}>
-        {backToTop}
         <ArrowUpIcon />
+        {backToTop}
       </a>
     </nav>
   );
