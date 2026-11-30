@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { expectTouchTargets } from './touch-targets';
 
 const DESKTOP = { width: 1280, height: 800 };
@@ -191,5 +191,87 @@ for (const [name, size] of [
     await page.setViewportSize(size);
     await page.goto('/');
     expect(await expectTouchTargets(hero(page))).toBe(4);
+  });
+}
+
+const work = (page: Page) => page.locator('#work');
+const grid = (page: Page) =>
+  work(page).locator('article').first().locator('..');
+const card = (page: Page, title: string) =>
+  work(page).locator('article').filter({ hasText: title });
+const shot = (page: Page) =>
+  card(page, 'Cite Check Report').locator('figure img');
+const width = (locator: Locator) =>
+  locator.evaluate((n) => n.getBoundingClientRect().width);
+
+test('work: featured and wide cards span the grid; half cards sit side by side', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const gridWidth = await width(grid(page));
+  expect(await width(card(page, 'Cite Check Report'))).toBeCloseTo(
+    gridWidth,
+    0,
+  );
+  expect(await width(card(page, 'Front-end component library'))).toBeCloseTo(
+    gridWidth,
+    0,
+  );
+  const live = (await card(page, 'Live Tail').boundingBox())!;
+  const selector = (await card(page, 'Log Group Selector').boundingBox())!;
+  expect(live.width).toBeCloseTo(selector.width, 0);
+  expect(live.y).toBeCloseTo(selector.y, 0);
+  expect(selector.x).toBeGreaterThan(live.x + live.width - 1);
+});
+
+test('work: the featured thumbnail is 300px wide on desktop and fits at 320px', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await shot(page).scrollIntoViewIfNeeded();
+  expect(await width(shot(page))).toBeCloseTo(300, 0);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await width(shot(page))).toBeLessThanOrEqual(
+    await width(card(page, 'Cite Check Report')),
+  );
+});
+
+test('work: hovering the featured card scales the image', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const featured = card(page, 'Cite Check Report');
+  await featured.scrollIntoViewIfNeeded();
+  await featured.hover();
+  expect(await featured.evaluate((n) => n.matches(':hover'))).toBe(true);
+  await expect
+    .poll(() => shot(page).evaluate((n) => getComputedStyle(n).transform))
+    .not.toBe('none');
+});
+
+test.describe('work, reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the featured image does not scale on hover', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    const featured = card(page, 'Cite Check Report');
+    await featured.scrollIntoViewIfNeeded();
+    await featured.hover();
+    expect(await featured.evaluate((n) => n.matches(':hover'))).toBe(true);
+    await expect(shot(page)).toHaveCSS('transform', 'none');
+  });
+});
+
+for (const [name, size] of [
+  ['desktop', DESKTOP],
+  ['mobile', MOBILE],
+] as const) {
+  test(`every visible link in #work is at least 44×44 on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    expect(await expectTouchTargets(work(page))).toBeGreaterThan(0);
   });
 }
