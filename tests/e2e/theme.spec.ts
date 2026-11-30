@@ -57,7 +57,24 @@ test('stops following the OS once a theme is chosen', async ({ page }) => {
   await hydrated(toggle(page));
   await toggle(page).click();
   await page.emulateMedia({ colorScheme: 'light' });
+  // emulateMedia resolves before the change event fires, so an assertion
+  // straight after it would pass before the app's listener had run. Wait for
+  // a change event of our own instead. Media query lists are notified in the
+  // order they were created, so the app's listener has run by the time ours
+  // does. Only the change to dark resolves it.
+  await page.evaluate(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    (window as unknown as { osDark: Promise<void> }).osDark = new Promise(
+      (resolve) =>
+        query.addEventListener('change', (event) => {
+          if (event.matches) resolve();
+        }),
+    );
+  });
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(
+    () => (window as unknown as { osDark: Promise<void> }).osDark,
+  );
   await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
