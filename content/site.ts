@@ -25,6 +25,15 @@ export const site = {
     label: 'Résumé',
     footerLabel: 'Résumé (PDF)',
   },
+  email: {
+    address: 'me@bbyrne.com',
+    href: 'mailto:me@bbyrne.com',
+    shortLabel: 'Email',
+    copyLabel: 'Copy email address',
+    copied: 'Copied',
+    copiedAnnouncement: 'Email address copied',
+    failedAnnouncement: "Couldn't copy. The address is me@bbyrne.com.",
+  },
   links: {
     linkedin: {
       label: 'LinkedIn',

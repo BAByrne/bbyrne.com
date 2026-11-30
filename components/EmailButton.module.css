@@ -1,0 +1,103 @@
+.split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.part {
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background-color var(--dur-hover);
+}
+
+.part:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:global(.dark) .part:hover {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.part:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.link {
+  gap: 10px;
+  padding: 0 18px 0 24px;
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--on-accent);
+}
+
+/* Without JavaScript the copy half could not work, so it and the divider
+   show only once the head script has added the js class. The link half is
+   then a full pill. */
+.divider,
+.copy {
+  display: none;
+}
+
+:global(.js) .link {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+:global(.js) .divider {
+  display: block;
+  width: 1px;
+  margin: 12px 0;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.copy {
+  justify-content: center;
+  gap: 6px;
+  min-width: 52px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: transparent;
+  color: var(--on-accent);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+:global(.js) .copy {
+  display: inline-flex;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* In the footer's three-column grid the button takes the whole first row. */
+@media (max-width: 899px) {
+  .split {
+    display: flex;
+    grid-column: 1 / -1;
+  }
+
+  .link {
+    flex: 1;
+    min-width: 0;
+  }
+}

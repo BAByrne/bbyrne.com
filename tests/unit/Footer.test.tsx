@@ -43,3 +43,14 @@ test('the copyright shows and the credit links to the repository', () => {
     screen.getByRole('link', { name: site.footer.credit }),
   ).toHaveAttribute('href', site.links.repo);
 });
+
+test('the email link and copy button come before the Résumé link', () => {
+  render(<Footer />);
+  const email = screen.getByRole('link', { name: site.email.address });
+  expect(email).toHaveAttribute('href', site.email.href);
+  const copy = screen.getByRole('button', { name: site.email.copyLabel });
+  const resume = screen.getByRole('link', { name: /Résumé \(PDF\)/ });
+  const before = Node.DOCUMENT_POSITION_FOLLOWING;
+  expect(email.compareDocumentPosition(copy) & before).toBeTruthy();
+  expect(copy.compareDocumentPosition(resume) & before).toBeTruthy();
+});

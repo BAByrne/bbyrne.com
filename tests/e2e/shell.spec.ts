@@ -167,8 +167,8 @@ test('every visible footer control is at least 44×44 on mobile', async ({
 }) => {
   await page.setViewportSize(MOBILE);
   await page.goto('/');
-  // Résumé, LinkedIn, GitHub and the credit link.
-  expect(await expectTouchTargets(page, footer(page))).toBe(4);
+  // Email link, copy button, Résumé, LinkedIn, GitHub and the credit link.
+  expect(await expectTouchTargets(page, footer(page))).toBe(6);
 });
 
 test('every visible footer control is at least 44×44 on desktop', async ({
@@ -176,7 +176,47 @@ test('every visible footer control is at least 44×44 on desktop', async ({
 }) => {
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
-  expect(await expectTouchTargets(page, footer(page))).toBe(4);
+  expect(await expectTouchTargets(page, footer(page))).toBe(6);
+});
+
+const copyButton = (page: Page) =>
+  footer(page).getByRole('button', { name: 'Copy email address' });
+const copiedText = (page: Page) =>
+  footer(page).getByText('Copied', { exact: true });
+
+test('the footer copy button shows Copied, announces it and clears it', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await hydrated(copyButton(page));
+  await copyButton(page).click();
+  await expect(copiedText(page)).toBeVisible();
+  await expect(footer(page).getByRole('status')).toHaveText(
+    'Email address copied',
+  );
+  await page.waitForTimeout(2500);
+  await expect(copiedText(page)).toBeHidden();
+});
+
+test('the footer copy button puts the address on the clipboard', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Only Chromium accepts the clipboard permission names that reading needs.',
+  );
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await hydrated(copyButton(page));
+  await copyButton(page).click();
+  await expect(copiedText(page)).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'me@bbyrne.com',
+  );
 });
 
 test('the footer GitHub button is named for the breakpoint', async ({
@@ -213,6 +253,22 @@ test.describe('without JavaScript', () => {
       await expect(link).toBeVisible();
     await expect(menuButton(page)).toBeHidden();
     await expect(themeToggle(page)).toBeHidden();
+  });
+
+  test('the footer email link shows and the copy button does not', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    await expect(
+      footer(page).getByRole('link', { name: 'me@bbyrne.com' }),
+    ).toBeVisible();
+    await expect(
+      footer(page).getByRole('button', {
+        name: 'Copy email address',
+        includeHidden: true,
+      }),
+    ).toBeHidden();
   });
 
   test('desktop has no dead theme toggle', async ({ page }) => {
