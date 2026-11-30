@@ -11,14 +11,19 @@ export function Footer() {
         <h2 className={styles.heading}>{footer.heading}</h2>
         <p className={styles.lede}>{footer.lede}</p>
         <div className={styles.actions}>
-          <LinkButton href={resume.href} icon={<DownloadIcon />} download>
+          <LinkButton
+            className={styles.action}
+            href={resume.href}
+            icon={<DownloadIcon />}
+            download
+          >
             <span className={styles.long}>{resume.footerLabel}</span>
             <span className={styles.short}>{resume.label}</span>
           </LinkButton>
-          <LinkButton href={links.linkedin.href}>
+          <LinkButton className={styles.action} href={links.linkedin.href}>
             {links.linkedin.label}
           </LinkButton>
-          <LinkButton href={links.github.href}>
+          <LinkButton className={styles.action} href={links.github.href}>
             <span className={styles.long}>{links.github.label}</span>
             <span className={styles.short}>{links.github.shortLabel}</span>
           </LinkButton>

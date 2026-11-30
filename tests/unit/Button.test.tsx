@@ -63,3 +63,30 @@ test('variants and sizes produce different class names', () => {
   expect(cls('a')).not.toBe(cls('b'));
   expect(cls('c')).not.toBe(cls('d'));
 });
+
+test('a className is appended to the variant classes', () => {
+  render(
+    <>
+      <LinkButton href="/x" variant="primary">
+        link
+      </LinkButton>
+      <LinkButton href="/x" variant="primary" className="extra">
+        link extra
+      </LinkButton>
+      <Button variant="primary">button</Button>
+      <Button variant="primary" className="extra">
+        button extra
+      </Button>
+    </>,
+  );
+  for (const [role, name] of [
+    ['link', 'link'],
+    ['button', 'button'],
+  ] as const) {
+    const base = screen.getByRole(role, { name }).className;
+    expect(base).not.toBe('');
+    expect(screen.getByRole(role, { name: `${name} extra` }).className).toBe(
+      `${base} extra`,
+    );
+  }
+});
