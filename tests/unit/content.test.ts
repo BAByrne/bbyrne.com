@@ -1,8 +1,14 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { projects } from '@/content/projects';
 import { site } from '@/content/site';
 import { skillGroups } from '@/content/skills';
 import { stats } from '@/content/stats';
+import { caseStudySlugs, parseFrontmatter } from '@/lib/case-studies';
+
+const WORK_DIR = 'content/work';
+const caseStudyFiles = readdirSync(WORK_DIR).filter((f) => f.endsWith('.mdx'));
 
 const strings = (value: unknown): string[] => {
   if (typeof value === 'string') return [value];
@@ -50,6 +56,18 @@ describe('projects', () => {
   });
 });
 
+describe('case-study links', () => {
+  it('points only at real case studies, and only on the featured project', () => {
+    const slugs = caseStudySlugs();
+    for (const p of projects) {
+      if (p.caseStudy) expect(slugs).toContain(p.caseStudy);
+    }
+    expect(projects.filter((p) => p.caseStudy).map((p) => p.id)).toEqual([
+      'cite-check-report',
+    ]);
+  });
+});
+
 describe('stats and skills', () => {
   it('has four stats', () => {
     expect(stats).toHaveLength(4);
@@ -74,11 +92,30 @@ describe('content rules', () => {
     }
   });
 
+  it('never states a firm count in a case study file', () => {
+    expect(caseStudyFiles.length).toBeGreaterThan(0);
+    for (const file of caseStudyFiles) {
+      const raw = readFileSync(`${WORK_DIR}/${file}`, 'utf8');
+      expect(raw).not.toMatch(/\d[\d,.]*\s*k?\+?\s+(law\s+)?firms/i);
+    }
+  });
+
   it('links the Business Insider source from the featured project', () => {
     const featured = projects.find((p) => p.layout === 'featured')!;
     expect(featured.links).toHaveLength(1);
     expect(featured.links[0]!.href).toMatch(
       /^https:\/\/www\.businessinsider\.com\//,
     );
+  });
+});
+
+describe('case study files', () => {
+  it.each(caseStudyFiles)('%s has valid frontmatter', (file) => {
+    const raw = readFileSync(`${WORK_DIR}/${file}`, 'utf8');
+    const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)?.[1];
+    expect(block).toBeDefined();
+    expect(() =>
+      parseFrontmatter(parse(block ?? ''), file.replace(/\.mdx$/, '')),
+    ).not.toThrow();
   });
 });

@@ -16,10 +16,13 @@ function srcSet(image: SiteImage, format: 'avif' | 'webp') {
 type PictureProps = {
   image: SiteImage;
   small?: SiteImage;
+  // Replaces image.sizes on the main sources, for a slot the image's own
+  // sizes do not describe. The small sources keep small.sizes.
+  sizes?: string;
   className?: string;
 };
 
-export function Picture({ image, small, className }: PictureProps) {
+export function Picture({ image, small, sizes, className }: PictureProps) {
   return (
     <picture className={className}>
       {small &&
@@ -39,7 +42,7 @@ export function Picture({ image, small, className }: PictureProps) {
           key={format}
           type={type}
           srcSet={srcSet(image, format)}
-          sizes={image.sizes}
+          sizes={sizes ?? image.sizes}
         />
       ))}
       <img

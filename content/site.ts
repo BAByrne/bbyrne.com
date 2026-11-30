@@ -48,7 +48,7 @@ export const site = {
   },
   footer: {
     heading: "Let's build something.",
-    lede: "Hiring for a senior or staff front-end / full-stack role? I'd like to hear about it.",
+    lede: "Hiring for a leadership, senior or staff front-end / full-stack role? I'd like to hear about it.",
     copyright: '© Brian Byrne',
     credit: 'Built with Next.js, TypeScript and Claude Code',
   },
@@ -57,7 +57,7 @@ export const site = {
     toLight: 'Switch to light theme',
   },
   hero: {
-    status: 'Open to senior, staff & leadership roles',
+    status: 'Open to leadership, senior & staff roles',
     detail: 'Remote since 2019',
     title: 'Senior front-end & full-stack engineer',
     titleMuted: '— React, TypeScript, design systems.',
@@ -81,6 +81,8 @@ export const site = {
     heading: 'Selected work',
     kicker: 'problem → build → outcome',
     rows: { problem: 'Problem', built: 'Built', outcome: 'Outcome' },
+    caseStudyLabel: 'Read the case study',
+    caseStudyShortLabel: 'Case study',
   },
   impact: { heading: 'Impact, by the numbers' },
   about: {
@@ -97,6 +99,19 @@ export const site = {
     ],
   },
   skills: { heading: 'Skills' },
+  caseStudy: {
+    titleSuffix: ' — Brian Byrne case study',
+    back: { href: '/#work', label: 'All selected work' },
+    more: { label: 'More', kicker: 'Back' },
+    summaryLabel: 'Summary',
+    summary: {
+      problem: 'Problem',
+      built: 'What I built',
+      outcome: 'Outcome',
+    },
+    navHeading: 'On this page',
+    backToTop: 'Back to top',
+  },
   notFound: {
     heading: 'Page not found',
     linkLabel: 'Back to the home page',

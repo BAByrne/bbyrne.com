@@ -12,6 +12,7 @@ export type Project = {
   tags: readonly string[];
   links: readonly ProjectLink[];
   layout: 'featured' | 'half' | 'wide';
+  caseStudy?: string;
   context?: { text: string; sourceLabel: string; sourceHref: string };
 };
 
@@ -36,6 +37,7 @@ export const projects: readonly Project[] = [
       },
     ],
     layout: 'featured',
+    caseStudy: 'cite-check-report',
   },
   {
     id: 'live-tail',

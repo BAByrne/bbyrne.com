@@ -1,0 +1,62 @@
+.layout {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 48px 80px;
+}
+
+/* Below 900px the nav stacks above the prose. From 900px it never wraps, so
+   the sticky nav is always beside the prose. */
+@media (max-width: 899px) {
+  .layout {
+    flex-wrap: wrap;
+  }
+}
+
+.layout > nav {
+  flex: 1 1 200px;
+}
+
+.prose {
+  flex: 999 1 560px;
+  min-width: 0;
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.prose > h2 {
+  margin: 72px 0 16px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  scroll-margin-top: 32px;
+}
+
+.prose > h2:first-child {
+  margin-top: 0;
+}
+
+.prose > p {
+  margin: 0;
+}
+
+.prose > p + p {
+  margin-top: 16px;
+}
+
+/* A note after a paragraph */
+.prose > p + div {
+  margin-top: 16px;
+}
+
+/* A paragraph after a component block (stats, steps, a note) */
+.prose > :is(ul, ol, div) + p {
+  margin-top: 24px;
+}
+
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}

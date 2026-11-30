@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { hydrated } from './hydration';
 
 // Later stages extend this list as pages are added.
-const PAGES = ['/', '/404.html'];
+const PAGES = ['/', '/404.html', '/work/cite-check-report/'];
 
 const DARK_CLASS = /(^|\s)dark(\s|$)/;
 const JS_CLASS = /(^|\s)js(\s|$)/;
@@ -52,6 +52,16 @@ for (const colorScheme of SCHEMES) {
     await hydrated(menu);
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expectNoViolations(page);
+  });
+}
+
+for (const colorScheme of SCHEMES) {
+  test(`axe: /work/cite-check-report/ at 390px in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visit(page, '/work/cite-check-report/', colorScheme);
     await expectNoViolations(page);
   });
 }

@@ -81,6 +81,34 @@ describe.each(projects)('WorkCard: $title', (project) => {
   );
 });
 
+describe.each(projects)('WorkCard case-study link: $title', (project) => {
+  it('is first in the links row on the featured card only', () => {
+    render(<WorkCard project={project} />);
+    const card = screen.getByRole('article');
+    const anchor = card.querySelector('a[href^="/work/"]');
+    if (!project.caseStudy) {
+      expect(anchor).toBeNull();
+      return;
+    }
+    // next/link adds the trailing slash from next.config at build time; the
+    // unit environment has no such config, so accept either spelling here.
+    expect(anchor!.getAttribute('href')).toMatch(
+      new RegExp(`^/work/${project.caseStudy}/?$`),
+    );
+    expect(anchor).toHaveTextContent(site.work.caseStudyLabel);
+    expect(anchor).toHaveTextContent(site.work.caseStudyShortLabel);
+    expect(anchor!.querySelector('svg')).not.toBeNull();
+    const links = card.querySelectorAll('a');
+    const biLink = within(card).getByRole('link', {
+      name: 'Business Insider feature',
+    });
+    expect([...links].indexOf(anchor as HTMLAnchorElement)).toBeLessThan(
+      [...links].indexOf(biLink as HTMLAnchorElement),
+    );
+    expect(anchor!.parentElement).toBe(biLink.parentElement);
+  });
+});
+
 test('Work is the #work section labelled by its h2, with the cards in order', () => {
   render(<Work />);
   const section = document.getElementById('work')!;

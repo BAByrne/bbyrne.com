@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { caseStudySlugs } from '../../lib/case-studies';
 
 test('export writes the home page and a not-found page', () => {
   expect(existsSync('out/index.html')).toBe(true);
@@ -19,6 +20,10 @@ test('home page declares an icon that exists in the export', () => {
   expect(href).toBeDefined();
   expect(existsSync(`out${href}`)).toBe(true);
 });
+
+const CASE_STUDY = 'out/work/cite-check-report/index.html';
+const PAGES = ['out/index.html', 'out/404.html', CASE_STUDY];
+const caseStudy = () => readFileSync(CASE_STUDY, 'utf8');
 
 const home = () => readFileSync('out/index.html', 'utf8');
 
@@ -42,7 +47,7 @@ test('no font or stylesheet is loaded from another origin', () => {
 });
 
 test('every page has one main landmark with id "main" and a skip link to it', () => {
-  for (const page of ['out/index.html', 'out/404.html']) {
+  for (const page of PAGES) {
     const html = readFileSync(page, 'utf8');
     expect(html.match(/<main\b/g)).toHaveLength(1);
     expect(html).toMatch(/<main\b[^>]*id="main"/);
@@ -51,11 +56,57 @@ test('every page has one main landmark with id "main" and a skip link to it', ()
 });
 
 test('every img declares size, alt and lazy async loading', () => {
-  for (const [tag] of home().matchAll(/<img\b[^>]*>/g)) {
-    expect(tag).toMatch(/\bwidth="\d+"/);
-    expect(tag).toMatch(/\bheight="\d+"/);
-    expect(tag).toMatch(/\balt="/);
-    expect(tag).toMatch(/\bloading="lazy"/);
-    expect(tag).toMatch(/\bdecoding="async"/);
+  for (const html of [home(), caseStudy()]) {
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      expect(tag).toMatch(/\bwidth="\d+"/);
+      expect(tag).toMatch(/\bheight="\d+"/);
+      expect(tag).toMatch(/\balt="/);
+      expect(tag).toMatch(/\bloading="lazy"/);
+      expect(tag).toMatch(/\bdecoding="async"/);
+    }
   }
+});
+
+describe('case study page', () => {
+  it('exports one page under out/work for each case study file', () => {
+    expect(readdirSync('out/work').sort()).toEqual(caseStudySlugs());
+  });
+
+  it('has one h1 with the title, and the document title', () => {
+    const html = caseStudy();
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1\b[^>]*>Cite Check Report<\/h1>/);
+    expect(html).toContain(
+      '<title>Cite Check Report — Brian Byrne case study</title>',
+    );
+  });
+
+  it('has exactly one img, the cleared screenshot', () => {
+    const tags = caseStudy().match(/<img\b[^>]*>/g) ?? [];
+    expect(tags).toHaveLength(1);
+    expect(tags[0]).toContain('citeCheck-800.webp');
+  });
+
+  it('keeps the nav in step with the prose sections', () => {
+    const html = caseStudy();
+    const list = /<ol\b[^>]*>([\s\S]*?)<\/ol>/.exec(
+      /<nav\b[^>]*aria-labelledby="case-study-nav-heading"[^>]*>([\s\S]*?)<\/nav>/.exec(
+        html,
+      )?.[1] ?? '',
+    )?.[1];
+    const hrefs = [...(list ?? '').matchAll(/href="#([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    const ids = [...html.matchAll(/<h2\b[^>]*\bid="([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((id) => id !== 'case-study-nav-heading');
+    expect(hrefs).toHaveLength(6);
+    expect(hrefs).toEqual(ids);
+  });
+
+  it('has a back-to-top link whose target exists', () => {
+    const html = caseStudy();
+    expect(html).toMatch(/<a\b[^>]*href="#top"/);
+    expect(html).toMatch(/<header\b[^>]*id="top"/);
+  });
 });

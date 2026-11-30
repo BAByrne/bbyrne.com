@@ -1,6 +1,6 @@
 # Design system
 
-This describes what is built through stage 3: the tokens, the layout shell, the theme, the shared components and the home page. The source of truth is the code. Where a value is listed here, it comes from `styles/tokens.css`, `styles/globals.css` or a component's CSS Module.
+This describes what is built through stage 4: the tokens, the layout shell, the theme, the shared components, the home page and the case study. The source of truth is the code. Where a value is listed here, it comes from `styles/tokens.css`, `styles/globals.css` or a component's CSS Module.
 
 Styling is CSS Modules plus two global files, `styles/tokens.css` and `styles/globals.css`. There is no utility framework, no CSS-in-JS and no inline `style` prop. Every visible string and every URL lives in `content/site.ts`, and components read from it.
 
@@ -76,7 +76,9 @@ Every interactive element is at least 44 by 44 CSS pixels. The round icon button
 | ------------ | ------------------------------- | ---------------------------------------- |
 | `--ease-out` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Easing for transitions                  |
 | `--dur-hover`| `250ms`                         | Hover transitions on colour, border, filter |
-| `--dur-rise` | `700ms`                         | Hero entrance, staggered at 0, 80, 160, 240 and 320ms (stage 3) |
+| `--dur-rise` | `700ms`                         | Entrance of the hero and the case-study intro, staggered by `--rise-delay` |
+
+The `rise` entrance animation lives in `styles/motion.module.css`, shared by the hero and the case-study intro. A component applies the `rise` class and sets its own stagger with a `--rise-delay` custom property on its class, so no stylesheet order decides a delay.
 
 Motion is CSS only. Under `prefers-reduced-motion: reduce`, `tokens.css` sets both durations to `0ms`, so hover changes are instant. Smooth scrolling for in-page links is on only under `prefers-reduced-motion: no-preference`.
 
@@ -87,11 +89,11 @@ Motion is CSS only. Under `prefers-reduced-motion: reduce`, `tokens.css` sets bo
 - **The head script.** `lib/theme-script.ts` is an inline script in `<head>`. It runs before first paint and adds two classes to `<html>`: `js`, always, and `dark` when the stored theme is dark or, with no stored theme, the OS prefers dark. Because it runs before paint, there is no flash of the wrong theme. It is written in ES5, is self-contained, and mirrors `readStoredTheme()` and `systemTheme()` in `lib/theme.ts`. `<html>` carries `suppressHydrationWarning` because the script changes its classes before React hydrates.
 - **Without JavaScript.** The head script does not run, so there is no `dark` class and the site renders in the light theme. There is also no `js` class, which drives the next two behaviours: the theme toggle and the menu button are hidden, since neither could work, and on small screens the mobile nav shows as a plain, always-open list of links. Visitors without JavaScript can still reach every section. If the head script has run but the page's JavaScript then fails to load, the menu button and theme toggle show but stay inert. This is an accepted trade-off: hiding them until hydration would shift the mobile layout.
 
-`lib/theme.ts` holds the logic (read, apply, choose, follow the system). `ThemeToggle` and `MobileMenu` are the only client components.
+`lib/theme.ts` holds the logic (read, apply, choose, follow the system). `ThemeToggle`, `MobileMenu`, `EmailButton` and `CaseStudyNav` are the only client components.
 
 ## Shell
 
-`app/layout.tsx` loads the tokens and global styles, sets the font variables on `<html>`, adds the head script, and renders the skip link, header, `<main id="main">` and footer. The header, footer and pages are server components. Only the two client components hydrate.
+`app/layout.tsx` loads the tokens and global styles, sets the font variables on `<html>`, adds the head script, and renders the skip link, header, `<main id="main">` and footer. The header, footer and pages are server components. Only the four client components hydrate.
 
 ### Header
 
@@ -203,7 +205,7 @@ An h2 and an auto-fit grid of groups with a 320px minimum. Each group has a mono
 
 ### Email button
 
-`EmailButton` is the footer's contact control and, with `ThemeToggle` and `MobileMenu`, one of the three client components. It is a pill split into two halves on an accent background.
+`EmailButton` is the footer's contact control and, with `ThemeToggle`, `MobileMenu` and `CaseStudyNav`, one of the four client components. It is a pill split into two halves on an accent background.
 
 | Part      | Behaviour                                                                                             |
 | --------- | ----------------------------------------------------------------------------------------------------- |
@@ -225,8 +227,8 @@ States and behaviour:
 
 CSS only.
 
-- **Entrance.** Hero blocks fade in and rise 14px over `--dur-rise`. They are staggered by 0, 80, 160, 240 and 320ms: pill, title, lede, buttons, strip.
-- **Arrow nudge.** The arrow in a link moves 2px up and right when the link is hovered (`Arrow`, over `--dur-hover`).
+- **Entrance.** Hero blocks fade in and rise 14px over `--dur-rise`, using the shared `rise` class. Each sets `--rise-delay` to stagger by 0, 80, 160, 240 and 320ms: pill, title, lede, buttons, strip.
+- **Arrow nudge.** The arrow in a link moves 2px up and right when the link is hovered. The left arrow (the back links) moves 3px left instead (`Arrow`, over `--dur-hover`).
 - **Screenshot zoom.** Hovering the featured card scales its screenshot to 1.015 over 500ms.
 - **Reduced motion.** Under `prefers-reduced-motion: reduce` the entrance animation is off, the arrow transition and transform are off, and `--dur-hover` is 0ms. The screenshot zoom is defined only under `no-preference`, so it does not exist for those visitors.
 
@@ -246,6 +248,96 @@ Sources are in `assets/images/` (the portrait, the square headshot and the Cite 
 
 Image URLs go through `withBasePath`, like every other root-relative URL.
 
+## The case study
+
+A case study is one MDX file in `content/work/`, rendered at `/work/<slug>/` by `app/work/[slug]/page.tsx`. The route is statically generated from the files present (`generateStaticParams`), and an unknown slug is a 404. A work card links to its case study through the optional `caseStudy` field in `content/projects.ts`. Only the featured card has one today. Its link is a `next/link`, accent coloured and semibold, with the long label wide and a short label below 900px, both from `content/site.ts`.
+
+MDX is set up in `next.config.ts` with `@next/mdx`. The remark plugins `remark-frontmatter` and `remark-mdx-frontmatter` turn the frontmatter into an exported `frontmatter` object, and `rehype-slug` gives every heading an id. Under Turbopack the plugins are passed by package name. `pageExtensions` excludes `mdx`, so MDX files are content and never routes. MDX adds no client JavaScript.
+
+### Page structure
+
+The page is the site's own header and footer around an `<article>` inside `.container`, labelled by its h1. In order:
+
+1. **Intro** (`CaseStudyIntro`), `id="top"`.
+2. **Figure**, the screenshot panel.
+3. **Summary** cards.
+4. **Layout**: the nav beside the prose.
+5. **Back card**, in its own `.container` after the article.
+
+All shared strings (the back link, the nav heading, the summary labels, the title suffix for `<title>`) live in `site.caseStudy`. All case-study copy comes from the MDX file.
+
+### Intro and meta row
+
+A top section with 40px of padding and a `scroll-margin-top` of 32px, so "Back to top" lands clear of the edge. It holds:
+
+- **Back link.** A muted arrow and "All selected work", a plain anchor through `withBasePath` to `/#work`, 44px tall.
+- **Kicker.** Mono, 13px, uppercase, muted.
+- **h1.** `id="case-study-title"`, `clamp(42px, 6vw, 80px)`, weight 600, tracking -0.04em, leading 1.02.
+- **Lede.** Muted, `clamp(19px, 1.8vw, 23px)`, up to 760px wide.
+- **Meta row.** A definition list between two hairlines, in auto-fit columns with a 190px minimum and a 24px gap. Each item has a mono uppercase label over a 16px medium value with a 1.45 line height. An item with an `href` renders its value as a link, 44px tall, in the global link colour (`--ink`, `--accent` on hover).
+
+The kicker, h1, lede and meta row use the shared `rise` entrance, staggered at 0, 80, 160 and 240ms. The back link does not animate.
+
+### Figure
+
+`components/mdx/Figure.tsx` renders a `<figure>`: a full-width panel on `--chip` (20px radius, padding `clamp(12px, 2vw, 24px)`) holding the screenshot, then a muted 14px caption. The screenshot is centred in the panel and capped at 800 CSS px, which makes the 1600px file a true 2x. It has a 12px radius and a soft shadow. A wider cap would upscale the file, which the image guards forbid. The `sizes` value is `(max-width: 899px) 100vw, 800px`. The image is chosen by name from `content/images.ts` (`figure.image` in the frontmatter), so a case study can only use an image that has been through the image script. The figure has 56px below it.
+
+### Summary cards
+
+`CaseStudySummary` is a `<section>` labelled "Summary", with three cards: Problem, What I built and Outcome. The grid is auto-fit with a 280px minimum and a 16px gap, so it is three across on wide screens and stacks when narrow. A card is a `--surface` panel with a `--line` border, a 16px radius and 24px padding: a mono uppercase muted label (an h2, 0.08em tracking) over 17px text. The section has 80px below it.
+
+### The nav and the prose
+
+The layout is a flex row with a 48px row gap and an 80px column gap. The nav column takes `flex: 1 1 200px` and the prose `flex: 999 1 560px` (with `min-width: 0`). From 900px the row never wraps, so the sticky nav is always beside the prose. Below 900px (`@media (max-width: 899px)`) it wraps and the nav sits above the prose.
+
+**Prose styles** (`page.module.css`). The prose column is at most 720px, at 18px with a 1.7 line height. Its h2s are 30px, weight 600, tracking -0.025em, with 72px above (none for the first), 16px below and a 32px `scroll-margin-top`. Paragraphs have no margin, with 16px between paragraphs. A `div` component (the Note) directly after a paragraph gets 16px above it, and a paragraph after a list or `div` gets 24px above it. Other component blocks keep their own spacing. Links are `--accent` with a 4px underline offset. The components keep their own spacing, so only direct children of the prose column are styled here.
+
+**Sections.** The nav has one item per `##` heading in the MDX file. Heading ids are the `rehype-slug` slugs, so "My role" is `my-role`. `lib/case-studies.ts` reads the `##` headings from the source with the same slugger (`github-slugger`), skipping the frontmatter and fenced code, so the nav's ids always match the rendered ids. Renaming a heading changes its id, and so its shared URLs.
+
+**`CaseStudyNav`** is the fourth client component, because the highlight follows scroll. It takes the items and its two strings as props.
+
+- **Layout.** A `<nav>` labelled by an h2 ("On this page", mono, uppercase, 12px, muted), then an ordered list of links, then a "Back to top" link with an up arrow. Each link is 44px tall with a 2px left border in `--line`. The current link turns `--ink`, goes medium weight and takes an `--accent` border, and is marked `aria-current="location"`.
+- **Sticky.** At 900px and above the nav sticks 32px from the top of the viewport. Below 900px it is static and sits above the prose.
+- **Scroll-spy.** `lib/active-section.ts` holds the rule as a pure function. A section counts as reached once its heading is within 140px of the top of the viewport (`ACTIVE_THRESHOLD`), and the last reached heading is current. Before any is reached, the first is current. At the bottom of the page (within 4px of the end) the last section wins, since a short final section may never reach the threshold. The listener is passive and the work runs in `requestAnimationFrame`, once per frame.
+- **Click lock.** Clicking a link highlights it at once and holds the highlight for 1200ms, so the highlight does not flicker through the sections the page scrolls past. Scroll events during the lock extend it to 150ms after the latest one, so a long scroll settles before the spy takes over again. A single trailing timer recomputes once when the lock ends, so a scroll that landed inside the lock still updates the highlight. A click also cancels any pending frame. "Back to top" takes the same lock: it highlights the first item at once and holds it through the scroll up.
+- **Without JavaScript.** The links are plain `#id` anchors, so jumping and "Back to top" still work. Nothing is highlighted, and the nav stays a normal list.
+- **Reduced motion.** The link's colour and border transition is off. Smooth scrolling is already off under `prefers-reduced-motion: reduce`, so jumps are instant.
+
+### MDX components
+
+`mdx-components.tsx` registers nine names for the MDX files: `Steps`, `Step`, `Decision`, `Timeline`, `Milestone`, `Stats`, `Stat`, `Note` and `Figure`. They are server components with no copy of their own, and they take their text as props and children.
+
+| Component              | Props                    | Renders                                                                                   |
+| ---------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| `Steps` and `Step`     | `title` on each step     | An ordered list between hairlines. Each step has a two-digit mono accent number, an h3 title and a muted body |
+| `Decision`             | `title`                  | A `--surface` panel with a border and a 16px radius: an h3 title over a muted body        |
+| `Timeline` and `Milestone` | `when` on each milestone | An ordered list on a 2px left rule. Each milestone has a mono accent date over its text |
+| `Stats` and `Stat`     | `value` on each stat     | An auto-fit grid (200px minimum) of bordered cards, each a 36px value that never wraps over a muted caption |
+| `Note`                 | none                     | A small `--chip` panel with a 12px radius. A `<div>`, not a blockquote, so it is not announced as a quotation |
+| `Figure`               | `image`, `caption`       | As in "Figure" above. The page renders it from the frontmatter, and it is available in the prose too |
+
+The step numbers are CSS counters with an empty alternative text, so screen readers do not read them out.
+
+### Back card
+
+`BackCard` closes the page. It is a `<nav>` labelled "More" holding one large link, a `--surface` panel with a border, an 18px radius and 28px padding. It has a mono kicker ("Back"), a 22px semibold label ("All selected work") and an accent left arrow. It links to `/#work` through `withBasePath`, and its strings come from `site.caseStudy`. It has 96px above and below it. Every case study gets it from the route, so no MDX file repeats it.
+
+### Adding a case study
+
+Add one file, `content/work/<slug>.mdx`, and, to link it from home, set `caseStudy: '<slug>'` on a project in `content/projects.ts`. No code changes. The file starts with frontmatter that is checked at build time by `parseFrontmatter`, and a missing or wrong field fails the build with its path.
+
+| Field            | Type                    | Notes                                                             |
+| ---------------- | ----------------------- | ----------------------------------------------------------------- |
+| `title`          | string                  | The h1, and the page title with the suffix from `site.caseStudy`  |
+| `kicker`         | string                  | The line above the h1                                             |
+| `lede`           | string                  | The paragraph under the h1, and the meta description              |
+| `meta`           | list, at least one      | Each item has `label`, `value` and an optional `href` (https only) |
+| `figure.image`   | a key of `content/images.ts` | The screenshot                                              |
+| `figure.caption` | string                  | The caption under it                                              |
+| `summary`        | `problem`, `built`, `outcome` | The three summary cards                                    |
+
+The body is Markdown with the components above. Each `##` heading starts a section and becomes a nav item, so use `##` for sections only and `###` or the components for anything below one. Headings inside fenced code are ignored.
+
 ## Not yet built
 
-- Case-study page components: documented when they are built in stage 4.
+Nothing is outstanding. Later stages are listed in the spec.

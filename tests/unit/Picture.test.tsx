@@ -50,3 +50,37 @@ test('a small image gets media-limited sources first', () => {
     expect(source).not.toHaveAttribute('media');
   }
 });
+
+test('a sizes prop replaces image.sizes on the main sources', () => {
+  const sizes = '(max-width: 899px) 100vw, 800px';
+  const { container } = render(
+    <Picture image={images.citeCheck} sizes={sizes} />,
+  );
+  for (const source of sources(container)) {
+    expect(source).toHaveAttribute('sizes', sizes);
+  }
+});
+
+test('without a sizes prop the main sources use image.sizes', () => {
+  const { container } = render(<Picture image={images.citeCheck} />);
+  for (const source of sources(container)) {
+    expect(source).toHaveAttribute('sizes', images.citeCheck.sizes);
+  }
+});
+
+test('the small sources keep small.sizes when sizes is set', () => {
+  const { container } = render(
+    <Picture
+      image={images.portrait}
+      small={images.headshot}
+      sizes="(max-width: 899px) 100vw, 800px"
+    />,
+  );
+  const list = sources(container);
+  for (const source of list.slice(0, 2)) {
+    expect(source).toHaveAttribute('sizes', images.headshot.sizes);
+  }
+  for (const source of list.slice(2)) {
+    expect(source).toHaveAttribute('sizes', '(max-width: 899px) 100vw, 800px');
+  }
+});
