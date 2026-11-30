@@ -1,0 +1,102 @@
+.impact {
+  padding: var(--section-y) 0;
+}
+
+.heading {
+  margin: 0 0 32px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-stat);
+  background: var(--surface);
+}
+
+.label {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Trimmed from --text-stat so the widest value fits a quarter-width card. */
+.value {
+  font-size: clamp(36px, 3.4vw, 46px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: 0.45em;
+  letter-spacing: 0;
+}
+
+.caption {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+@media (max-width: 899px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .item {
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .label {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .value {
+    font-size: clamp(22px, 7vw, 28px);
+  }
+
+  .unit {
+    font-size: 0.5em;
+  }
+
+  .caption {
+    padding-top: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
