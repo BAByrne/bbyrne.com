@@ -20,9 +20,9 @@ function Icon({ size, strokeWidth, children }: IconProps) {
   );
 }
 
-export function DownloadIcon() {
+export function DownloadIcon({ size = 16 }: { size?: 16 | 18 }) {
   return (
-    <Icon size={16} strokeWidth={2}>
+    <Icon size={size} strokeWidth={2}>
       <path d="M12 4v11" />
       <path d="m7 10 5 5 5-5" />
       <path d="M5 20h14" />
@@ -51,6 +51,50 @@ export function MenuIcon() {
   return (
     <Icon size={18} strokeWidth={1.8}>
       <path d="M4 7h16M4 12h16M4 17h16" />
+    </Icon>
+  );
+}
+
+export function ArrowRightIcon() {
+  return (
+    <Icon size={16} strokeWidth={2}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function ArrowUpRightIcon() {
+  return (
+    <Icon size={16} strokeWidth={2}>
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </Icon>
+  );
+}
+
+export function MailIcon() {
+  return (
+    <Icon size={18} strokeWidth={2}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </Icon>
+  );
+}
+
+export function CopyIcon() {
+  return (
+    <Icon size={17} strokeWidth={2}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+    </Icon>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <Icon size={17} strokeWidth={2.2}>
+      <path d="m5 12 5 5 9-10" />
     </Icon>
   );
 }
