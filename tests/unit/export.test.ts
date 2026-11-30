@@ -49,3 +49,13 @@ test('every page has one main landmark with id "main" and a skip link to it', ()
     expect(html).toMatch(/<a\b[^>]*href="#main"[^>]*>Skip to content<\/a>/);
   }
 });
+
+test('every img declares size, alt and lazy async loading', () => {
+  for (const [tag] of home().matchAll(/<img\b[^>]*>/g)) {
+    expect(tag).toMatch(/\bwidth="\d+"/);
+    expect(tag).toMatch(/\bheight="\d+"/);
+    expect(tag).toMatch(/\balt="/);
+    expect(tag).toMatch(/\bloading="lazy"/);
+    expect(tag).toMatch(/\bdecoding="async"/);
+  }
+});

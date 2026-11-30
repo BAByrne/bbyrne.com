@@ -2,12 +2,14 @@
   "name": "bbyrne.com",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "images": "node scripts/images.ts",
+    "dev": "pnpm images && next dev",
+    "build": "pnpm images && next build",
     "lint": "eslint --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
@@ -20,7 +22,7 @@
     "preview": "serve out --listen 4173 --no-clipboard",
     "budget": "node scripts/js-budget.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "test:base-path": "PAGES_BASE_PATH=/bbyrne.com next build && node scripts/check-links.mjs /bbyrne.com",
+    "test:base-path": "PAGES_BASE_PATH=/bbyrne.com pnpm build && node scripts/check-links.mjs /bbyrne.com",
     "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json"
   },
   "dependencies": {
@@ -49,6 +51,7 @@
     "lefthook": "^2.2.4",
     "prettier": "^3.10.1",
     "serve": "^14.2.8",
+    "sharp": "0.35.6",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },

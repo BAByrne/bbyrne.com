@@ -1,11 +1,17 @@
-import { site } from '../content/site';
-import styles from './page.module.css';
+import { About } from '../components/About';
+import { Hero } from '../components/Hero';
+import { Impact } from '../components/Impact';
+import { Skills } from '../components/Skills';
+import { Work } from '../components/Work';
 
 export default function Home() {
   return (
-    <div className="container">
-      <h1 className={styles.hero}>{site.name}</h1>
-      <p>{site.placeholder.lede}</p>
-    </div>
+    <>
+      <Hero />
+      <Work />
+      <Impact />
+      <About />
+      <Skills />
+    </>
   );
 }

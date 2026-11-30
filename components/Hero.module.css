@@ -1,0 +1,224 @@
+.hero {
+  padding: clamp(64px, 10vw, 120px) 0 72px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.title {
+  max-width: 1040px;
+  margin: 28px 0 0;
+  font-size: var(--text-hero);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.lede {
+  max-width: 640px;
+  margin: 32px 0 0;
+  color: var(--muted);
+  font-size: var(--text-lede);
+  line-height: 1.55;
+}
+
+.detail {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.actions .resume,
+.actions .action {
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.actions .action {
+  padding: 0 22px;
+}
+
+.short {
+  display: none;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+  margin: 72px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.value {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.value .muted {
+  font-weight: 400;
+}
+
+.rise {
+  animation: rise var(--dur-rise) var(--ease-out) both;
+}
+
+.pill.rise {
+  animation-delay: 0ms;
+}
+
+.title.rise {
+  animation-delay: 80ms;
+}
+
+.rise:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.actions.rise {
+  animation-delay: 240ms;
+}
+
+.strip.rise {
+  animation-delay: 320ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* 900px is the site's one layout breakpoint. Media queries cannot read
+   custom properties, so it is written as a literal. */
+@media (max-width: 899px) {
+  .hero {
+    padding: 48px 0 40px;
+  }
+
+  .pill {
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .title {
+    margin-top: 20px;
+  }
+
+  .lede {
+    margin-top: 20px;
+    font-size: 17px;
+  }
+
+  .detail {
+    display: block;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .actions .resume {
+    grid-column: 1 / -1;
+  }
+
+  .actions .action {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .strip {
+    grid-template-columns: none;
+    gap: 14px;
+    margin-top: 40px;
+    padding-top: 20px;
+  }
+
+  .entry {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .label {
+    margin-bottom: 0;
+  }
+
+  .value {
+    font-size: 15px;
+    text-align: right;
+  }
+}

@@ -1,6 +1,6 @@
 # Design system
 
-This describes what is built in stage 2: the tokens, the layout shell, the theme, and the shared components. The source of truth is the code. Where a value is listed here, it comes from `styles/tokens.css`, `styles/globals.css` or a component's CSS Module.
+This describes what is built through stage 3: the tokens, the layout shell, the theme, the shared components and the home page. The source of truth is the code. Where a value is listed here, it comes from `styles/tokens.css`, `styles/globals.css` or a component's CSS Module.
 
 Styling is CSS Modules plus two global files, `styles/tokens.css` and `styles/globals.css`. There is no utility framework, no CSS-in-JS and no inline `style` prop. Every visible string and every URL lives in `content/site.ts`, and components read from it.
 
@@ -40,7 +40,7 @@ Two families, both from the `geist` package through `next/font`: Geist for text 
 | `--text-body` | `16px`                        | Body text. Line height 1.6                           |
 | `--text-label`| `12px`                        | Mono, uppercase, tracking 0.06 to 0.08em             |
 
-The body uses `--font-sans` at `--text-body` with antialiased smoothing. The heading scale tokens are in place for the page sections added in stage 3. The footer heading sets its own size with a `clamp` between 40px and 80px, dropping to a fixed 40px below the breakpoint.
+The body uses `--font-sans` at `--text-body` with antialiased smoothing. The home page sections use the heading scale. The footer heading sets its own size with a `clamp` between 40px and 80px, dropping to a fixed 40px below the breakpoint.
 
 ## Layout
 
@@ -149,8 +149,103 @@ The site is served from a sub-path on GitHub Pages, so a bare root-relative URL 
 
 This is enforced by the link checker (`pnpm check:links`), which reads the built pages and fails on any root-relative link that does not resolve. `pnpm test:base-path` builds with the Pages base path and runs the same check, so links are verified both with and without the prefix.
 
+## The home page
+
+`app/page.tsx` renders five server components in order: `Hero`, `Work`, `Impact`, `About` and `Skills`. Each is a `<section>` named by its heading through `aria-labelledby`, and each carries the id its nav link points to. All copy comes from `content/site.ts`, `content/projects.ts`, `content/stats.ts` and `content/skills.ts`.
+
+Sections are spaced by `--section-y` (72px) above and below. The hero has its own padding: `clamp(64px, 10vw, 120px)` above and 72px below. Below 900px, the hero uses 48px above and 40px below, and About and Skills use 40px above and below. Skills also has a hairline top border.
+
+### Hero
+
+A status pill, the h1 with a muted second half, the lede, a button row and a three-item strip.
+
+- **Pill.** A mono pill with an accent dot and the status. On wide screens the detail text is appended to the pill. Below 900px it moves under the lede as a small mono line.
+- **Buttons, wide.** A row that wraps, each 52px tall: a primary Résumé download, then LinkedIn and GitHub with an up-right arrow, then the email address as a secondary pill button.
+- **Buttons, below 900px.** A three-column grid. Résumé takes the full first row, and LinkedIn, GitHub and Email sit beneath it with short labels and no arrows, 48px tall.
+- **Strip.** A top-bordered definition list. On wide screens the entries sit in auto-fit columns with the label above the value. Below 900px they become rows with the label left and the value right-aligned.
+
+### Work
+
+A heading with a mono kicker, then a grid of cards with a 20px gap. Columns are auto-fit with a 500px minimum, so two cards share a row where there is room. The cards come from `content/projects.ts`, and each declares one of three layouts.
+
+| Layout     | Grid                         | Content                                                                 |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `featured` | Full width, text then figure | Text column plus a framed screenshot on the right. Stacks below 900px   |
+| `half`     | One grid column              | Problem, built and outcome as rows: a 96px label column beside the text. Rows stack below 900px |
+| `wide`     | Full width                   | The same three rows laid out side by side in auto-fit columns           |
+
+Every card has a mono meta line (number, organisation, optional badge chip), an h3 title, the three rows, optional tags and optional links. Tags are mono chips on `--chip`. They are hidden below 900px, as in the mobile design. Below 900px the cards also drop to 20px padding and an 18px radius, and the label and text rows stack.
+
+A card may carry an optional `context` (a text line and a source link), rendered only when a project has one; none do today. The featured card also has a figure with the cleared Cite Check Report screenshot. The card is a grid of `repeat(auto-fit, minmax(min(100%, 420px), 1fr))` with a 40px gap, and the text column comes first in the source. The figure is a framed panel: 14px padding, a 16px radius and a `--chip` background, clipping its content. The image fills the panel (10px radius, soft shadow). The card's link to the Business Insider article is in its link row, not on the image. Below 900px the figure sits under the text with 8px padding and a 12px radius.
+
+### Impact
+
+A mono, uppercase heading, then a list of stat cards: a pill label, a large value with an optional smaller unit, and a caption under a hairline. The grid is auto-fit with a 250px minimum, so it is four across from about 1140px wide, three plus one between 900px and that width, and two by two below 900px.
+
+The value uses a module-level size, smaller than `--text-stat`, so that the widest value stays on one line in the four-up row. Values never wrap (`white-space: nowrap`), and tabular numerals keep the figures aligned.
+
+| Where           | Value size                    | Unit size |
+| --------------- | ----------------------------- | --------- |
+| 900px and above | `clamp(36px, 3.4vw, 44px)`    | 0.45em    |
+| Below 900px     | `clamp(22px, 7vw, 28px)`      | 0.5em     |
+
+Below 900px the cards get 16px padding and a 14px radius, and the label loses its chip background.
+
+### About
+
+A two-part flex layout that wraps: a portrait figure and the text. The portrait is 380px wide with a 24px radius, a 4:5 crop and a mono caption row beneath it. The text column holds the heading, the paragraphs (the second onward in `--muted`) and a top-bordered facts list in auto-fit columns.
+
+Below 900px the layout becomes a grid. An 88px square headshot with an 18px radius sits beside the heading, the paragraphs run full width beneath, and the caption row and facts list are hidden.
+
+### Skills
+
+An h2 and an auto-fit grid of groups with a 320px minimum. Each group has a mono, uppercase h3 and a list of skills, with an optional muted detail after a dash. Below 900px each list becomes a single run of text with middle-dot separators. The separator is added in CSS with an empty alternative text, so screen readers do not read it out.
+
+### Email button
+
+`EmailButton` is the footer's contact control and, with `ThemeToggle` and `MobileMenu`, one of the three client components. It is a pill split into two halves on an accent background.
+
+| Part      | Behaviour                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Link half | A `mailto:` link with a mail icon and the address                                                     |
+| Divider   | A thin line between the halves                                                                        |
+| Copy half | A button with a copy icon. It writes the address to the clipboard                                     |
+
+States and behaviour:
+
+- **Idle.** Both halves show. Hovering either half lightens it (darkens it in the dark theme).
+- **Copied.** After a successful copy the icon becomes a check with the word "Copied" for two seconds, then goes back. A new click restarts the timer, and a slow earlier write cannot overwrite a later click.
+- **Failed.** If the clipboard write is rejected, the button stays idle and the failure is announced.
+- **Live region.** A visually hidden `role="status"` element with `aria-live="polite"` announces the result. It is emptied before each announcement, so the same text is announced again on a repeat click. The copy button's accessible name and tooltip carry the copy label.
+- **Without JavaScript.** The copy half and divider are hidden until the `js` class is present, because the copy half could not work. The link half is then a full pill and still opens the visitor's mail app.
+- **Phones.** Below 900px the button spans the footer's whole first grid row, and the link half fills it. The copy half stays. It is the fallback for visitors with no mail app set up, where the mailto link does nothing.
+- **Focus.** The focus ring is drawn inside the pill in `--ink`, since the pill clips its outline.
+
+### Motion
+
+CSS only.
+
+- **Entrance.** Hero blocks fade in and rise 14px over `--dur-rise`. They are staggered by 0, 80, 160, 240 and 320ms: pill, title, lede, buttons, strip.
+- **Arrow nudge.** The arrow in a link moves 2px up and right when the link is hovered (`Arrow`, over `--dur-hover`).
+- **Screenshot zoom.** Hovering the featured card scales its screenshot to 1.015 over 500ms.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` the entrance animation is off, the arrow transition and transform are off, and `--dur-hover` is 0ms. The screenshot zoom is defined only under `no-preference`, so it does not exist for those visitors.
+
+### Images
+
+Sources are in `assets/images/` (the portrait, the square headshot and the Cite Check Report screenshot), and the generated variants in `public/images/` are git-ignored. `content/images.ts` lists each image: its id, source file, source size, the two output widths, the `sizes` value and the alt text.
+
+| Image             | Source      | Widths   | `sizes` | Use                                             |
+| ----------------- | ----------- | -------- | ------- | ----------------------------------------------- |
+| `portrait`        | 1024x1280   | 380, 760 | 380px   | About portrait on wide screens                  |
+| `headshot`        | 480x480     | 88, 176  | 88px    | About headshot below 900px                      |
+| `citeCheck`       | 1600x972    | 800, 1600 | `(max-width: 1040px) 100vw, 480px` | Featured work card screenshot |
+
+`scripts/images.ts` runs before `dev` and `build`. For each image and width it writes AVIF and WebP, and skips outputs newer than the source. It has two guards. It fails if a source is not the size the list says. It also fails if any requested width is larger than the source, so an image can never be upscaled. For the portrait and the headshot, each variant is the 1x and 2x of its CSS size. The Cite Check screenshot uses 800 and 1600, and its `sizes` covers the stacked layout (full width up to 1040px) and the side-by-side layout (480px).
+
+`components/Picture.tsx` renders a `<picture>` with AVIF then WebP sources, and an `<img>` fallback that carries the intrinsic width and height, so the browser reserves space and nothing shifts. Every image uses `loading="lazy"` and `decoding="async"`. Pass a `small` image for art direction. Its sources are matched first, under `(max-width: 899px)`. About uses this: the portrait on wide screens and the square headshot below 900px.
+
+Image URLs go through `withBasePath`, like every other root-relative URL.
+
 ## Not yet built
 
-- Page sections, cards, stat tiles, chips and the hero entrance: documented when they are built in stage 3.
-- The email split button: documented when it is built in stage 3.
 - Case-study page components: documented when they are built in stage 4.
