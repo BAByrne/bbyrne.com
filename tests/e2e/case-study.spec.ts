@@ -167,3 +167,31 @@ test('both back links go to the home work section', async ({ page }) => {
   await expect(page).toHaveURL(/\/#work$/);
   await expect(page.locator('#work')).toBeAttached();
 });
+
+test('the closing paragraph sits 24px below the results list', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto(PATH);
+  await fontsReady(page);
+  const list = await page.locator('#results + ul').boundingBox();
+  const closing = await page.locator('#results + ul + p').boundingBox();
+  expect(list).not.toBeNull();
+  expect(closing).not.toBeNull();
+  const gap = closing!.y - (list!.y + list!.height);
+  expect(Math.abs(gap - 24)).toBeLessThanOrEqual(1);
+});
+
+test('the note in My role sits 16px below the paragraph above it', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto(PATH);
+  await fontsReady(page);
+  const para = await page.locator('#my-role + p').boundingBox();
+  const note = await page.locator('#my-role + p + div').boundingBox();
+  expect(para).not.toBeNull();
+  expect(note).not.toBeNull();
+  const gap = note!.y - (para!.y + para!.height);
+  expect(Math.abs(gap - 16)).toBeLessThanOrEqual(1);
+});

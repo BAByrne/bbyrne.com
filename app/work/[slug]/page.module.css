@@ -38,6 +38,16 @@
   margin-top: 16px;
 }
 
+/* A note after a paragraph */
+.prose > p + div {
+  margin-top: 16px;
+}
+
+/* A paragraph after a component block (stats, steps, a note) */
+.prose > :is(ul, ol, div) + p {
+  margin-top: 24px;
+}
+
 .prose a {
   color: var(--accent);
   text-underline-offset: 4px;
