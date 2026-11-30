@@ -45,7 +45,7 @@
 
 /* Trimmed from --text-stat so the widest value fits a quarter-width card. */
 .value {
-  font-size: clamp(36px, 3.4vw, 46px);
+  font-size: clamp(36px, 3.4vw, 44px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.04em;

@@ -186,7 +186,7 @@ The value uses a module-level size, smaller than `--text-stat`, so that the wide
 
 | Where           | Value size                    | Unit size |
 | --------------- | ----------------------------- | --------- |
-| 900px and above | `clamp(36px, 3.4vw, 46px)`    | 0.45em    |
+| 900px and above | `clamp(36px, 3.4vw, 44px)`    | 0.45em    |
 | Below 900px     | `clamp(22px, 7vw, 28px)`      | 0.5em     |
 
 Below 900px the cards get 16px padding and a 14px radius, and the label loses its chip background.
