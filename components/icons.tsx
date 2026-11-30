@@ -55,20 +55,40 @@ export function MenuIcon() {
   );
 }
 
-export function ArrowRightIcon() {
+type ArrowSize = 16 | 22;
+
+export function ArrowRightIcon({ size = 16 }: { size?: ArrowSize }) {
   return (
-    <Icon size={16} strokeWidth={2}>
+    <Icon size={size} strokeWidth={2}>
       <path d="M5 12h14" />
       <path d="m13 6 6 6-6 6" />
     </Icon>
   );
 }
 
-export function ArrowUpRightIcon() {
+export function ArrowLeftIcon({ size = 16 }: { size?: ArrowSize }) {
   return (
-    <Icon size={16} strokeWidth={2}>
+    <Icon size={size} strokeWidth={2}>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </Icon>
+  );
+}
+
+export function ArrowUpRightIcon({ size = 16 }: { size?: ArrowSize }) {
+  return (
+    <Icon size={size} strokeWidth={2}>
       <path d="M7 17 17 7" />
       <path d="M8 7h9v9" />
+    </Icon>
+  );
+}
+
+export function ArrowUpIcon() {
+  return (
+    <Icon size={14} strokeWidth={2}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
     </Icon>
   );
 }

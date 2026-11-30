@@ -1,4 +1,5 @@
-.arrow {
+.arrow,
+.left {
   display: inline-flex;
   transition: transform var(--dur-hover);
 }
@@ -7,12 +8,18 @@ a:hover .arrow {
   transform: translate(2px, -2px);
 }
 
+a:hover .left {
+  transform: translateX(-3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .arrow {
+  .arrow,
+  .left {
     transition: none;
   }
 
-  a:hover .arrow {
+  a:hover .arrow,
+  a:hover .left {
     transform: none;
   }
 }
