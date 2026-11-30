@@ -164,6 +164,13 @@ const copiedText = (page: Page) =>
 test('the footer copy button shows Copied, announces it and clears it', async ({
   page,
 }) => {
+  // Stub the clipboard so this test checks UI states only, in every browser.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.resolve() },
+    });
+  });
   await page.setViewportSize(DESKTOP);
   await page.goto('/');
   await hydrated(copyButton(page));
@@ -172,8 +179,7 @@ test('the footer copy button shows Copied, announces it and clears it', async ({
   await expect(footer(page).getByRole('status')).toHaveText(
     'Email address copied',
   );
-  await page.waitForTimeout(2500);
-  await expect(copiedText(page)).toBeHidden();
+  await expect(copiedText(page)).toBeHidden({ timeout: 3000 });
 });
 
 test('the footer copy button puts the address on the clipboard', async ({
