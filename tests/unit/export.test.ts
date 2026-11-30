@@ -19,3 +19,33 @@ test('home page declares an icon that exists in the export', () => {
   expect(href).toBeDefined();
   expect(existsSync(`out${href}`)).toBe(true);
 });
+
+const home = () => readFileSync('out/index.html', 'utf8');
+
+test('Geist sans and mono are self-hosted and preloaded', () => {
+  const preloads = [
+    ...home().matchAll(/<link\b[^>]*rel="preload"[^>]*as="font"[^>]*>/g),
+  ];
+  expect(preloads.length).toBeGreaterThanOrEqual(2);
+  for (const [tag] of preloads) {
+    const href = /\bhref="([^"]+\.woff2)"/.exec(tag)?.[1];
+    expect(href).toBeDefined();
+    expect(existsSync(`out${href}`)).toBe(true);
+  }
+});
+
+test('no font or stylesheet is loaded from another origin', () => {
+  expect(home()).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  expect(home()).not.toMatch(
+    /<link\b[^>]*rel="stylesheet"[^>]*href="(https?:)?\/\//,
+  );
+});
+
+test('every page has one main landmark with id "main" and a skip link to it', () => {
+  for (const page of ['out/index.html', 'out/404.html']) {
+    const html = readFileSync(page, 'utf8');
+    expect(html.match(/<main\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<main\b[^>]*id="main"/);
+    expect(html).toMatch(/<a\b[^>]*href="#main"[^>]*>Skip to content<\/a>/);
+  }
+});
