@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { hydrated } from './hydration';
 
 const html = (page: import('@playwright/test').Page) => page.locator('html');
 const toggle = (page: import('@playwright/test').Page) =>
@@ -10,8 +11,7 @@ test('OS dark, nothing stored: the page is dark', async ({ page }) => {
   await expect(html(page)).toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
-// The toggle is placed in the header in the next task.
-test.fixme('OS dark, nothing stored: the toggle offers the light theme', async ({
+test('OS dark, nothing stored: the toggle offers the light theme', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -26,9 +26,10 @@ test('OS light, nothing stored: the page is light', async ({ page }) => {
   await expect(html(page)).toHaveClass(/(^|\s)js(\s|$)/);
 });
 
-test.fixme('a chosen theme persists over the OS', async ({ page }) => {
+test('a chosen theme persists over the OS', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
+  await hydrated(toggle(page));
   await toggle(page).click();
   await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe(
@@ -38,20 +39,19 @@ test.fixme('a chosen theme persists over the OS', async ({ page }) => {
   await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
-// Only the mounted toggle listens for OS changes, so this waits for the
-// header too.
-test.fixme('follows the OS while nothing is stored', async ({ page }) => {
+// Only the mounted toggle listens for OS changes.
+test('follows the OS while nothing is stored', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  await hydrated(toggle(page));
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html(page)).toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
-test.fixme('stops following the OS once a theme is chosen', async ({
-  page,
-}) => {
+test('stops following the OS once a theme is chosen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
+  await hydrated(toggle(page));
   await toggle(page).click();
   await page.emulateMedia({ colorScheme: 'light' });
   await page.emulateMedia({ colorScheme: 'dark' });

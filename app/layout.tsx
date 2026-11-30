@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { Header } from '../components/Header';
 import { site } from '../content/site';
 import { THEME_SCRIPT } from '../lib/theme-script';
 import '../styles/tokens.css';
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#main">
           {site.skipLink}
         </a>
+        <Header />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
