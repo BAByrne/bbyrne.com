@@ -77,6 +77,9 @@ test('mobile: the menu opens, closes on Escape, and closes on a link', async ({
   await expect(nav.getByRole('link')).toHaveText(SECTIONS);
   for (const link of await links.all()) await expect(link).toBeVisible();
 
+  // The click focused the button, so move focus into the menu first.
+  await nav.getByRole('link', { name: 'Work' }).focus();
+  await expect(menuButton(page)).not.toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton(page)).toBeFocused();

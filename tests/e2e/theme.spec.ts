@@ -39,13 +39,16 @@ test('a chosen theme persists over the OS', async ({ page }) => {
   await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
-// Only the mounted toggle listens for OS changes.
+// Only the mounted toggle listens for OS changes. The mount effect applies the
+// OS theme once, so the second change can only come from a live listener.
 test('follows the OS while nothing is stored', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await hydrated(toggle(page));
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html(page)).toHaveClass(/(^|\s)dark(\s|$)/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html(page)).not.toHaveClass(/(^|\s)dark(\s|$)/);
 });
 
 test('stops following the OS once a theme is chosen', async ({ page }) => {

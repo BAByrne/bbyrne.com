@@ -1,7 +1,8 @@
 import { expect, type Locator } from '@playwright/test';
 
-// Resolves once React has hydrated the element. A click before then lands on
-// static markup and does nothing, and listeners added on mount are missing.
+// Resolves once React's hydration render has reached the element, so a click
+// reaches React rather than static markup. It does not wait for effects:
+// a listener added in useEffect may not be attached yet.
 export async function hydrated(element: Locator): Promise<void> {
   await expect
     .poll(() =>
