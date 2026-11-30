@@ -99,8 +99,8 @@ export function parseFrontmatter(
   return value as CaseStudyFrontmatter;
 }
 
-// One item per `## ` heading outside fenced code and the frontmatter. Ids come
-// from a single slugger across the file, matching rehype-slug.
+// One item per `##` heading outside fenced code and the frontmatter. Ids come
+// from a single slugger fed every heading level, matching rehype-slug.
 export function sectionsFromSource(source: string): SectionLink[] {
   const lines = source.split(/\r?\n/);
   let index = 0;
@@ -120,10 +120,16 @@ export function sectionsFromSource(source: string): SectionLink[] {
       continue;
     }
     if (fence !== null) continue;
-    if (line.startsWith('## ')) {
-      const label = line.slice(3).trim();
-      sections.push({ id: slugger.slug(label), label });
-    }
+    const heading = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/.exec(line);
+    if (!heading) continue;
+    // Normalise as the markdown parser does: drop the closing sequence.
+    const label = (heading[2] ?? '')
+      .trim()
+      .replace(/[ \t]+#+[ \t]*$/, '')
+      .replace(/^#+$/, '');
+    // rehype-slug slugs every heading level with one instance.
+    const id = slugger.slug(label);
+    if (heading[1] === '##') sections.push({ id, label });
   }
   return sections;
 }

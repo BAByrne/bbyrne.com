@@ -108,6 +108,21 @@ describe('sectionsFromSource', () => {
   });
 });
 
+describe('sectionsFromSource, heading edge cases', () => {
+  it('counts headings of every level toward duplicate ids', () => {
+    const source = ['### Results', '## Results'].join('\n');
+    expect(sectionsFromSource(source)).toEqual([
+      { id: 'results-1', label: 'Results' },
+    ]);
+  });
+
+  it('strips an ATX closing sequence and extra leading space', () => {
+    expect(sectionsFromSource('##   Foo ##  \n')).toEqual([
+      { id: 'foo', label: 'Foo' },
+    ]);
+  });
+});
+
 describe('real case studies', () => {
   it('lists slugs without throwing', () => {
     expect(Array.isArray(caseStudySlugs())).toBe(true);
