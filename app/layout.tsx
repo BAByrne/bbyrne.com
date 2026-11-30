@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { site } from '../content/site';
 import { THEME_SCRIPT } from '../lib/theme-script';
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import { Footer } from '../../components/Footer';
+import { site } from '../../content/site';
+
+test('the contentinfo landmark is the #contact anchor target', () => {
+  render(<Footer />);
+  expect(screen.getByRole('contentinfo')).toHaveAttribute('id', 'contact');
+});
+
+test('an h2 is followed by the lede', () => {
+  render(<Footer />);
+  const heading = screen.getByRole('heading', {
+    level: 2,
+    name: site.footer.heading,
+  });
+  expect(heading.nextElementSibling).toHaveTextContent(site.footer.lede);
+});
+
+// jsdom applies no CSS modules, so each button shows both of its labels.
+// The per-breakpoint accessible names are asserted in e2e.
+test('the Résumé link downloads the PDF', () => {
+  render(<Footer />);
+  const link = screen.getByRole('link', { name: /Résumé \(PDF\)/ });
+  expect(link).toHaveAttribute('href', site.resume.href);
+  expect(link).toHaveAttribute('download');
+});
+
+test('the LinkedIn and GitHub links go to the profiles', () => {
+  render(<Footer />);
+  expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
+    'href',
+    site.links.linkedin.href,
+  );
+  expect(
+    screen.getByRole('link', { name: /GitHub · BAByrne/ }),
+  ).toHaveAttribute('href', site.links.github.href);
+});
+
+test('the copyright shows and the credit links to the repository', () => {
+  render(<Footer />);
+  expect(screen.getByText(site.footer.copyright)).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: site.footer.credit }),
+  ).toHaveAttribute('href', site.links.repo);
+});

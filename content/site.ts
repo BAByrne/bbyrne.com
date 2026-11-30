@@ -25,6 +25,24 @@ export const site = {
     label: 'Résumé',
     footerLabel: 'Résumé (PDF)',
   },
+  links: {
+    linkedin: {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/brianadambyrne',
+    },
+    github: {
+      label: 'GitHub · BAByrne',
+      shortLabel: 'GitHub',
+      href: 'https://github.com/BAByrne',
+    },
+    repo: 'https://github.com/BAByrne/bbyrne.com',
+  },
+  footer: {
+    heading: "Let's build something.",
+    lede: "Hiring for a senior or staff front-end / full-stack role? I'd like to hear about it.",
+    copyright: '© Brian Byrne',
+    credit: 'Built with Next.js, TypeScript and Claude Code',
+  },
   theme: {
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
