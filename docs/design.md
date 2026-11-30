@@ -228,7 +228,7 @@ States and behaviour:
 CSS only.
 
 - **Entrance.** Hero blocks fade in and rise 14px over `--dur-rise`, using the shared `rise` class. Each sets `--rise-delay` to stagger by 0, 80, 160, 240 and 320ms: pill, title, lede, buttons, strip.
-- **Arrow nudge.** The arrow in a link moves 2px up and right when the link is hovered (`Arrow`, over `--dur-hover`).
+- **Arrow nudge.** The arrow in a link moves 2px up and right when the link is hovered. The left arrow (the back links) moves 3px left instead (`Arrow`, over `--dur-hover`).
 - **Screenshot zoom.** Hovering the featured card scales its screenshot to 1.015 over 500ms.
 - **Reduced motion.** Under `prefers-reduced-motion: reduce` the entrance animation is off, the arrow transition and transform are off, and `--dur-hover` is 0ms. The screenshot zoom is defined only under `no-preference`, so it does not exist for those visitors.
 
@@ -290,7 +290,7 @@ The kicker, h1, lede and meta row use the shared `rise` entrance, staggered at 0
 
 The layout is a flex row with a 48px row gap and an 80px column gap. The nav column takes `flex: 1 1 200px` and the prose `flex: 999 1 560px` (with `min-width: 0`). From 900px the row never wraps, so the sticky nav is always beside the prose. Below 900px (`@media (max-width: 899px)`) it wraps and the nav sits above the prose.
 
-**Prose styles** (`page.module.css`). The prose column is at most 720px, at 18px with a 1.7 line height. Its h2s are 30px, weight 600, tracking -0.025em, with 72px above (none for the first), 16px below and a 32px `scroll-margin-top`. Paragraphs have no margin, with 16px between paragraphs. A component block after a paragraph gets 16px above it, and a paragraph after a list or block gets 24px above it. Links are `--accent` with a 4px underline offset. The components keep their own spacing, so only direct children of the prose column are styled here.
+**Prose styles** (`page.module.css`). The prose column is at most 720px, at 18px with a 1.7 line height. Its h2s are 30px, weight 600, tracking -0.025em, with 72px above (none for the first), 16px below and a 32px `scroll-margin-top`. Paragraphs have no margin, with 16px between paragraphs. A `div` component (the Note) directly after a paragraph gets 16px above it, and a paragraph after a list or `div` gets 24px above it. Other component blocks keep their own spacing. Links are `--accent` with a 4px underline offset. The components keep their own spacing, so only direct children of the prose column are styled here.
 
 **Sections.** The nav has one item per `##` heading in the MDX file. Heading ids are the `rehype-slug` slugs, so "My role" is `my-role`. `lib/case-studies.ts` reads the `##` headings from the source with the same slugger (`github-slugger`), skipping the frontmatter and fenced code, so the nav's ids always match the rendered ids. Renaming a heading changes its id, and so its shared URLs.
 
