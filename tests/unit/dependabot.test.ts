@@ -15,8 +15,12 @@ const config = parse(readFileSync('.github/dependabot.yml', 'utf8')) as {
   version: number;
   updates: Update[];
 };
-const byEcosystem = (name: string) =>
-  config.updates.find((u) => u['package-ecosystem'] === name)!;
+const byEcosystem = (name: string): Update => {
+  const update = config.updates.find((u) => u['package-ecosystem'] === name);
+  expect(update, `missing ${name} entry`).toBeDefined();
+  if (!update) throw new Error(`missing ${name} entry`);
+  return update;
+};
 
 describe('dependabot config', () => {
   it('uses version 2', () => {
@@ -32,16 +36,20 @@ describe('dependabot config', () => {
     },
   );
 
-  it.each(['npm', 'github-actions'])(
-    'prefixes %s commits with chore and a scope',
-    (name) => {
-      expect(byEcosystem(name)['commit-message']).toEqual({
-        prefix: 'chore',
-        'prefix-development': 'chore',
-        include: 'scope',
-      });
-    },
-  );
+  it('prefixes npm commits with chore, also for dev dependencies, and a scope', () => {
+    expect(byEcosystem('npm')['commit-message']).toEqual({
+      prefix: 'chore',
+      'prefix-development': 'chore',
+      include: 'scope',
+    });
+  });
+
+  it('prefixes action commits with chore and a scope, without a development prefix', () => {
+    expect(byEcosystem('github-actions')['commit-message']).toEqual({
+      prefix: 'chore',
+      include: 'scope',
+    });
+  });
 
   it('ignores the deliberately pinned majors and minors', () => {
     expect(byEcosystem('npm').ignore).toEqual([
