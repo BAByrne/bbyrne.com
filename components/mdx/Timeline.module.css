@@ -1,0 +1,29 @@
+.timeline {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+
+.milestone {
+  padding: 0 0 24px 24px;
+}
+
+.milestone:last-child {
+  padding-bottom: 0;
+}
+
+.when {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.text {
+  font-size: 17px;
+}
+
+.text p {
+  margin: 0;
+}
