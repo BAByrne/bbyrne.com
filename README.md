@@ -49,7 +49,7 @@ When a check fails, the code changes, not the check.
 
 ## Analytics and privacy
 
-The live site uses Google Analytics 4. It loads after the page is idle or after the first interaction, so it stays out of the first load. It records page views and three actions: downloading the résumé, clicking or copying the email address, and opening LinkedIn or GitHub. Local builds and tests never load it.
+The live site uses Google Analytics 4. It loads only after the first interaction, such as a scroll, tap or key press, so it stays out of the first load. It records page views and three actions: downloading the résumé, clicking or copying the email address, and opening LinkedIn or GitHub. Local builds and tests never load it.
 
 There is no cookie banner. Google Analytics sets first-party cookies, and visitors from the EU or UK should be asked for consent before that happens. The site is aimed at US recruiters, so this is a known gap that I accept.
 

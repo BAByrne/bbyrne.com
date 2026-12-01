@@ -8,25 +8,40 @@ const SETTINGS = { measurementId: 'G-TEST000000', hosts: ['example.test'] };
 
 type Win = JSDOM['window'] & { dataLayer?: unknown[] };
 
-function setup(
-  url: string,
-  opts: { idle?: boolean; settings?: typeof SETTINGS } = {},
-) {
+const TRIGGERS = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
+
+type Call = { target: string; type: string; options: unknown };
+
+function setup(url: string, opts: { settings?: typeof SETTINGS } = {}) {
+  vi.useFakeTimers();
   const dom = new JSDOM(HTML, { url, runScripts: 'outside-only' });
   const win = dom.window as Win;
-  let idleCb: IdleRequestCallback | undefined;
-  if (opts.idle !== false) {
-    win.requestIdleCallback = (cb) => {
-      idleCb = cb;
-      return 1;
+  const idle = vi.fn();
+  win.requestIdleCallback = idle;
+  const added: Call[] = [];
+  const removed: Call[] = [];
+  const wrap = (target: EventTarget, name: string) => {
+    const add = target.addEventListener.bind(target);
+    const remove = target.removeEventListener.bind(target);
+    target.addEventListener = (type: string, l: never, options?: never) => {
+      added.push({ target: name, type, options });
+      add(type, l, options);
     };
-  }
+    target.removeEventListener = (type: string, l: never, options?: never) => {
+      removed.push({ target: name, type, options });
+      remove(type, l, options);
+    };
+  };
+  wrap(win.document, 'document');
+  wrap(win, 'window');
   win.eval(analyticsScript(opts.settings ?? SETTINGS));
   const doc = win.document;
   return {
     win,
     doc,
-    runIdle: () => idleCb?.({ didTimeout: false, timeRemaining: () => 0 }),
+    idle,
+    added,
+    removed,
     layer: () =>
       (win.dataLayer ?? []).map((e) => Array.from(e as ArrayLike<unknown>)),
     tags: () =>
@@ -43,12 +58,13 @@ afterEach(() => {
 describe('analyticsScript', () => {
   it('does nothing on an unlisted host', () => {
     const t = setup('https://elsewhere.test/');
-    t.fire('pointerdown');
-    t.fire('keydown');
+    for (const type of TRIGGERS) t.fire(type);
+    t.fire('click');
     t.fire('load', t.win);
-    t.runIdle();
+    vi.advanceTimersByTime(10 * 60 * 1000);
     expect(t.win.dataLayer).toBeUndefined();
     expect(t.tags()).toHaveLength(0);
+    expect(t.added).toEqual([]);
   });
 
   it('starts the data layer without a config command or a tag', () => {
@@ -60,34 +76,72 @@ describe('analyticsScript', () => {
     expect(t.tags()).toHaveLength(0);
   });
 
-  it('loads the tag once after the first interaction', () => {
+  it('never loads the tag on its own', () => {
     const t = setup('https://example.test/');
-    t.fire('pointerdown');
+    t.fire('load', t.win);
+    vi.advanceTimersByTime(10 * 60 * 1000);
+    expect(t.tags()).toHaveLength(0);
+    expect(t.idle).not.toHaveBeenCalled();
+  });
+
+  it.each(TRIGGERS)('loads the tag on the first %s', (type) => {
+    const t = setup('https://example.test/');
+    t.fire(type);
     expect(t.tags()).toHaveLength(1);
     const tag = t.tags()[0] as HTMLScriptElement;
     expect(tag.async).toBe(true);
     expect(tag.getAttribute('src')).toBe(GTAG_SRC + 'G-TEST000000');
-    t.fire('keydown');
-    t.fire('touchstart');
-    t.runIdle();
-    expect(t.tags()).toHaveLength(1);
   });
 
-  it('loads the tag once when idle after load', () => {
+  it('loads one tag however many triggers fire', () => {
     const t = setup('https://example.test/');
-    t.fire('load', t.win);
-    expect(t.tags()).toHaveLength(0);
-    t.runIdle();
-    expect(t.tags()).toHaveLength(1);
-    t.runIdle();
+    for (let i = 0; i < 2; i++) for (const type of TRIGGERS) t.fire(type);
     expect(t.tags()).toHaveLength(1);
   });
 
-  it('falls back to a timeout without requestIdleCallback', () => {
-    vi.useFakeTimers();
-    const t = setup('https://example.test/', { idle: false });
-    t.fire('load', t.win);
-    vi.advanceTimersByTime(2500);
+  it('listens passively and stops listening once loaded', () => {
+    const t = setup('https://example.test/');
+    const opts = { capture: true, passive: true };
+    for (const type of TRIGGERS) {
+      expect(t.added).toContainEqual({
+        target: 'document',
+        type,
+        options: opts,
+      });
+    }
+    expect(t.added.some((c) => c.type === 'load')).toBe(false);
+    t.fire('scroll');
+    for (const type of TRIGGERS) {
+      expect(t.removed).toContainEqual({
+        target: 'document',
+        type,
+        options: opts,
+      });
+    }
+  });
+
+  it('still reports clicks after the tag loads', () => {
+    const t = setup('https://example.test/');
+    t.fire('scroll');
+    t.fire('click', t.doc.getElementById('inner')!);
+    expect(t.layer()).toContainEqual([
+      'event',
+      'resume_download',
+      { placement: 'hero' },
+    ]);
+  });
+
+  it('keeps a click queued before the tag arrives', () => {
+    const t = setup('https://example.test/');
+    t.fire('click', t.doc.getElementById('inner')!);
+    t.fire('pointerdown');
+    const layer = t.layer();
+    expect(layer[0]![0]).toBe('js');
+    expect(layer[1]).toEqual([
+      'event',
+      'resume_download',
+      { placement: 'hero' },
+    ]);
     expect(t.tags()).toHaveLength(1);
   });
 
@@ -100,20 +154,6 @@ describe('analyticsScript', () => {
       { placement: 'hero' },
     ]);
     expect(t.tags()).toHaveLength(0);
-  });
-
-  it('keeps the event when a pointerdown loads the tag first', () => {
-    const t = setup('https://example.test/');
-    t.fire('pointerdown');
-    t.fire('click', t.doc.getElementById('inner')!);
-    const layer = t.layer();
-    expect(layer[0]![0]).toBe('js');
-    expect(layer).toContainEqual([
-      'event',
-      'resume_download',
-      { placement: 'hero' },
-    ]);
-    expect(t.tags()).toHaveLength(1);
   });
 
   it('turns hyphenated parameters into snake case', () => {
