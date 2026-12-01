@@ -108,7 +108,7 @@ From Brian's plan, unchanged unless noted.
 
 **Analytics details (Claude's calls unless noted):**
 
-- The GA script loads only in the production build, only on the site's own hosts, and only after the page is idle or the visitor first interacts, so it stays out of the Lighthouse-measured load. It uses the Google tag format Brian chose: the tag script and `gtag('js', …)`, with no `gtag('config', …)` command (Brian's decision). Local builds, tests and Lighthouse CI run on `localhost`, where the tag never loads, so the Lighthouse 95+ gate with analytics switched on is checked once against the live site at launch.
+- The GA script loads only in the production build, only on the site's own hosts, and only on the visitor's first interaction, so it stays out of the Lighthouse-measured load. It uses the Google tag format Brian chose: the tag script and `gtag('js', …)`, with no `gtag('config', …)` command (Brian's decision). Local builds, tests and Lighthouse CI run on `localhost`, where the tag never loads, so the Lighthouse 95+ gate with analytics switched on is checked once against the live site at launch.
 - The measurement ID lives in `content/site.ts`. With no ID set, no analytics code is emitted.
 - Page views only, plus three events: `resume_download`, `contact_email` (a click or a copy) and `profile_click` (LinkedIn or GitHub), each with the placement it came from (header, hero or footer). These answer the question the site exists for: did a visitor take a hiring action.
 - No cookie banner. GA sets first-party cookies, and visitors from the EU or UK strictly require consent before that. The audience is US recruiters, so this is accepted as a known gap and stated in the README. Brian has agreed to this.
