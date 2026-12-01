@@ -1,4 +1,5 @@
 import { site } from '../content/site';
+import { analyticsAttributes } from '../lib/analytics';
 import { Arrow } from './Arrow';
 import { LinkButton } from './Button';
 import { DownloadIcon } from './icons';
@@ -29,22 +30,44 @@ export function Hero() {
             href={resume.href}
             icon={<DownloadIcon size={18} />}
             download
+            {...analyticsAttributes({ name: 'resume_download' }, 'hero')}
           >
             {hero.resumeLabel}
           </LinkButton>
-          <LinkButton className={styles.action} href={links.linkedin.href}>
+          <LinkButton
+            className={styles.action}
+            href={links.linkedin.href}
+            {...analyticsAttributes(
+              { name: 'profile_click', profile: 'linkedin' },
+              'hero',
+            )}
+          >
             {links.linkedin.label}
             <span className={styles.long}>
               <Arrow direction="up-right" />
             </span>
           </LinkButton>
-          <LinkButton className={styles.action} href={links.github.href}>
+          <LinkButton
+            className={styles.action}
+            href={links.github.href}
+            {...analyticsAttributes(
+              { name: 'profile_click', profile: 'github' },
+              'hero',
+            )}
+          >
             {links.github.shortLabel}
             <span className={styles.long}>
               <Arrow direction="up-right" />
             </span>
           </LinkButton>
-          <LinkButton className={styles.action} href={email.href}>
+          <LinkButton
+            className={styles.action}
+            href={email.href}
+            {...analyticsAttributes(
+              { name: 'contact_email', method: 'link' },
+              'hero',
+            )}
+          >
             <span className={styles.long}>{email.address}</span>
             <span className={styles.short}>{email.shortLabel}</span>
           </LinkButton>

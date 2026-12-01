@@ -16,6 +16,7 @@ test('home page declares an icon that exists in the export', () => {
   const html = readFileSync('out/index.html', 'utf8');
   const link = html.match(/<link\b[^>]*\brel="icon"[^>]*>/)?.[0];
   expect(link).toBeDefined();
+  expect(link).toContain('type="image/svg+xml"');
   const href = /\bhref="([^"?#]+)/.exec(link ?? '')?.[1];
   expect(href).toBeDefined();
   expect(existsSync(`out${href}`)).toBe(true);
@@ -109,4 +110,118 @@ describe('case study page', () => {
     expect(html).toMatch(/<a\b[^>]*href="#top"/);
     expect(html).toMatch(/<header\b[^>]*id="top"/);
   });
+});
+
+describe('canonical URLs and social metadata', () => {
+  const tag = (html: string, re: RegExp) =>
+    [...html.matchAll(re)].map((m) => m[1]);
+  const canonicals = (html: string) =>
+    tag(html, /<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"/g);
+  const ogUrls = (html: string) =>
+    tag(html, /<meta\b[^>]*\bproperty="og:url"[^>]*\bcontent="([^"]+)"/g);
+  const ogTypes = (html: string) =>
+    tag(html, /<meta\b[^>]*\bproperty="og:type"[^>]*\bcontent="([^"]+)"/g);
+
+  it.each([
+    ['out/index.html', 'https://bbyrne.com/', 'website'],
+    [CASE_STUDY, 'https://bbyrne.com/work/cite-check-report/', 'article'],
+  ])('%s has one canonical equal to og:url', (page, url, type) => {
+    const html = readFileSync(page, 'utf8');
+    expect(canonicals(html)).toEqual([url]);
+    expect(ogUrls(html)).toEqual([url]);
+    expect(ogTypes(html)).toEqual([type]);
+  });
+
+  it('keeps the not-found page out of the index with no canonical', () => {
+    const html = readFileSync('out/404.html', 'utf8');
+    expect(html).toMatch(/<meta\b[^>]*name="robots"[^>]*content="noindex"/);
+    expect(canonicals(html)).toEqual([]);
+    expect(ogUrls(html)).toEqual([]);
+  });
+});
+
+describe('sitemap and robots', () => {
+  it('sitemap lists the home page then each case study, and nothing else', () => {
+    const xml = readFileSync('out/sitemap.xml', 'utf8');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toEqual([
+      'https://bbyrne.com/',
+      ...caseStudySlugs().map((s) => `https://bbyrne.com/work/${s}/`),
+    ]);
+    expect(xml).not.toMatch(/404|_not-found/);
+  });
+
+  it('robots allows everything and names the sitemap', () => {
+    const txt = readFileSync('out/robots.txt', 'utf8');
+    expect(txt).toMatch(/User-Agent: \*\s+Allow: \//i);
+    expect(txt).not.toMatch(/Disallow: \//);
+    expect(txt).toContain('Sitemap: https://bbyrne.com/sitemap.xml');
+  });
+});
+
+describe('analytics loader', () => {
+  const html = () => readFileSync('out/index.html', 'utf8');
+
+  it('is inline with the real id and no config command', () => {
+    expect(html()).toContain('G-VWMVRFQVS1');
+    expect(html()).toContain('gtag/js?id=');
+    expect(html()).not.toMatch(/gtag\(\s*["']config["']/);
+  });
+
+  it('never puts the tag in the initial HTML', () => {
+    expect(html()).not.toMatch(
+      /<script\b[^>]*\bsrc="[^"]*googletagmanager\.com/,
+    );
+  });
+});
+
+function metaContent(html: string, key: string): string | undefined {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+    if (!new RegExp(`\\b(property|name)="${key}"`).test(tag)) continue;
+    return /\bcontent="([^"]*)"/.exec(tag)?.[1];
+  }
+  return undefined;
+}
+
+test.each([
+  ['out/index.html', 'home'],
+  [CASE_STUDY, 'cite-check-report'],
+])('%s has a link-preview card that exists in the export', (page, name) => {
+  const html = readFileSync(page, 'utf8');
+  const url = `https://bbyrne.com/og/${name}.png`;
+  expect(metaContent(html, 'og:image')).toBe(url);
+  expect(metaContent(html, 'twitter:image')).toBe(url);
+  expect(existsSync(`out/og/${name}.png`)).toBe(true);
+  expect(metaContent(html, 'og:image:width')).toBe('1200');
+  expect(metaContent(html, 'og:image:height')).toBe('630');
+  expect(metaContent(html, 'og:image:alt')).toBeTruthy();
+  expect(metaContent(html, 'twitter:image:alt')).toBe(
+    metaContent(html, 'og:image:alt'),
+  );
+});
+
+test('every page links an Apple touch icon that exists in the export', () => {
+  for (const page of PAGES) {
+    const html = readFileSync(page, 'utf8');
+    const link = html.match(/<link\b[^>]*\brel="apple-touch-icon"[^>]*>/)?.[0];
+    expect(link, page).toBeDefined();
+    const href = /\bhref="([^"?#]+)/.exec(link ?? '')?.[1] ?? '';
+    const path = href.replace(/^https:\/\/bbyrne\.com/, '');
+    expect(path).toMatch(/^\//);
+    expect(existsSync(`out${path}`), page).toBe(true);
+  }
+});
+
+const JSON_LD =
+  /<script\b[^>]*type="application\/ld\+json"[^>]*>([^<]*)<\/script>/g;
+
+test('home page has one Person JSON-LD block whose image exists; the case study has none', () => {
+  const blocks = [...home().matchAll(JSON_LD)];
+  expect(blocks).toHaveLength(1);
+  const person = JSON.parse(blocks[0]?.[1] ?? '');
+  expect(person['@type']).toBe('Person');
+  const image = (person.image as string).replace('https://bbyrne.com', '');
+  expect(image.startsWith('/')).toBe(true);
+  expect(existsSync(`out${image}`)).toBe(true);
+  expect(caseStudy()).not.toContain('application/ld+json');
 });

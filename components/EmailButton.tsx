@@ -11,6 +11,8 @@ type Props = {
   copied: string;
   copiedAnnouncement: string;
   failedAnnouncement: string;
+  linkAttributes?: { [key: `data-${string}`]: string };
+  copyAttributes?: { [key: `data-${string}`]: string };
 };
 
 const COPIED_MS = 2000;
@@ -22,6 +24,8 @@ export function EmailButton({
   copied,
   copiedAnnouncement,
   failedAnnouncement,
+  linkAttributes,
+  copyAttributes,
 }: Props) {
   const [showCopied, setShowCopied] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -67,12 +71,17 @@ export function EmailButton({
 
   return (
     <div className={styles.split}>
-      <a href={href} className={`${styles.part} ${styles.link}`}>
+      <a
+        {...linkAttributes}
+        href={href}
+        className={`${styles.part} ${styles.link}`}
+      >
         <MailIcon />
         {address}
       </a>
       <span aria-hidden="true" className={styles.divider} />
       <button
+        {...copyAttributes}
         type="button"
         className={`${styles.part} ${styles.copy}`}
         aria-label={copyLabel}

@@ -119,3 +119,13 @@ describe('case study files', () => {
     ).not.toThrow();
   });
 });
+
+describe('analytics settings', () => {
+  it('has a measurement id and bare lowercase hosts', () => {
+    expect(site.analytics.measurementId).toMatch(/^G-[A-Z0-9]+$/);
+    expect(site.analytics.hosts.length).toBeGreaterThan(0);
+    for (const host of site.analytics.hosts) {
+      expect(host).toMatch(/^[a-z0-9]+([.-][a-z0-9]+)*$/);
+    }
+  });
+});

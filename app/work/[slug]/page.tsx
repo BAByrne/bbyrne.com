@@ -14,6 +14,7 @@ import {
   readCaseStudySource,
   sectionsFromSource,
 } from '../../../lib/case-studies';
+import { pageMetadata } from '../../../lib/metadata';
 import styles from './page.module.css';
 
 type Params = { slug: string };
@@ -43,10 +44,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const { frontmatter } = await load(slug);
-  return {
+  return pageMetadata({
     title: `${frontmatter.title}${site.caseStudy.titleSuffix}`,
     description: frontmatter.lede,
-  };
+    path: `/work/${slug}/`,
+    type: 'article',
+    image: {
+      path: `/og/${slug}.png`,
+      alt: site.og.caseStudyAlt(frontmatter.title),
+    },
+  });
 }
 
 export default async function CaseStudy({

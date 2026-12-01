@@ -2,8 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import GithubSlugger from 'github-slugger';
-import { images } from '../content/images';
-import type { SectionLink } from './active-section';
+import { images } from '../content/images.ts';
+import type { SectionLink } from './active-section.ts';
 
 export type MetaItem = { label: string; value: string; href?: string };
 

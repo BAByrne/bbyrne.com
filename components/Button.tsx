@@ -51,9 +51,15 @@ export function LinkButton({
   download,
   className,
   children,
-}: StyleProps & { href: string; download?: boolean }) {
+  ...dataAttributes
+}: StyleProps & {
+  href: string;
+  download?: boolean;
+  [key: `data-${string}`]: string;
+}) {
   return (
     <a
+      {...dataAttributes}
       href={withBasePath(href)}
       download={download}
       className={classes(variant, size, className)}

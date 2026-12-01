@@ -88,12 +88,13 @@ Motion is CSS only. Under `prefers-reduced-motion: reduce`, `tokens.css` sets bo
 - **The stored choice.** Pressing the theme toggle applies the other theme and stores `light` or `dark` under the `theme` key in `localStorage`. From then on the stored value wins and OS changes are ignored. A missing, invalid or blocked store is treated as no choice, and a failed write still applies the theme to the current page.
 - **The head script.** `lib/theme-script.ts` is an inline script in `<head>`. It runs before first paint and adds two classes to `<html>`: `js`, always, and `dark` when the stored theme is dark or, with no stored theme, the OS prefers dark. Because it runs before paint, there is no flash of the wrong theme. It is written in ES5, is self-contained, and mirrors `readStoredTheme()` and `systemTheme()` in `lib/theme.ts`. `<html>` carries `suppressHydrationWarning` because the script changes its classes before React hydrates.
 - **Without JavaScript.** The head script does not run, so there is no `dark` class and the site renders in the light theme. There is also no `js` class, which drives the next two behaviours: the theme toggle and the menu button are hidden, since neither could work, and on small screens the mobile nav shows as a plain, always-open list of links. Visitors without JavaScript can still reach every section. If the head script has run but the page's JavaScript then fails to load, the menu button and theme toggle show but stay inert. This is an accepted trade-off: hiding them until hydration would shift the mobile layout.
+- **The analytics loader.** `lib/analytics-script.ts` is a second inline script in `<head>`, rendered by `components/Analytics.tsx` only in production builds with a measurement ID set. It returns at once unless the page is served from one of the site's own hosts, so local builds and tests never load Google Analytics. Otherwise it queues the Google tag command, loads the tag after the first interaction or once the page is idle, and reports clicks on elements marked with `data-analytics` attributes. It is ES5 and adds no client JavaScript bundle.
 
 `lib/theme.ts` holds the logic (read, apply, choose, follow the system). `ThemeToggle`, `MobileMenu`, `EmailButton` and `CaseStudyNav` are the only client components.
 
 ## Shell
 
-`app/layout.tsx` loads the tokens and global styles, sets the font variables on `<html>`, adds the head script, and renders the skip link, header, `<main id="main">` and footer. The header, footer and pages are server components. Only the four client components hydrate.
+`app/layout.tsx` loads the tokens and global styles, sets the font variables on `<html>`, adds the head scripts, and renders the skip link, header, `<main id="main">` and footer. The header, footer and pages are server components. Only the four client components hydrate.
 
 ### Header
 
@@ -337,6 +338,18 @@ Add one file, `content/work/<slug>.mdx`, and, to link it from home, set `caseStu
 | `summary`        | `problem`, `built`, `outcome` | The three summary cards                                    |
 
 The body is Markdown with the components above. Each `##` heading starts a section and becomes a nav item, so use `##` for sections only and `###` or the components for anything below one. Headings inside fenced code are ignored.
+
+## Open Graph cards and icons
+
+Link previews and the Apple touch icon are PNG files written by `scripts/og.ts` into `public/`: `og/home.png`, `og/<slug>.png` for each case study, and `apple-icon.png`. `dev` and `build` run it (`pnpm og`), and the output is git-ignored. A script renders them because Next's `opengraph-image` and `apple-icon` file conventions export files with no extension, which link-preview crawlers can reject and which lose the Pages base path. The script uses `ImageResponse` from `next/og` with four font files: Geist Regular and SemiBold, and Geist Mono Regular and Medium (Mono Medium sets the BB mark). The script strips the fonts' pair kerning in memory before rendering, because the renderer spaced words unevenly with it on. Pages pass the card to `pageMetadata` as `image`, and the layout sets `icons.apple`.
+
+Satori cannot read CSS variables, so the script copies the light theme's `--bg`, `--ink`, `--muted`, `--accent` and `--line`, each with a comment naming its token. Both cards are 1200 by 630 with 72px padding on `--bg`.
+
+- **Home card.** The BB mark and name at the top. The hero title in 76px semibold, then the muted line below it. At the bottom, the availability status in a bordered mono pill with an accent dot, and the domain in mono. Text comes from `site.name`, `site.mark`, `site.hero` and `site.og`.
+- **Case-study card.** The kicker in mono and accent, the title in 76px semibold (clamped to 2 lines), and the lede in 34px muted ink (clamped to 3 lines), all from the frontmatter. The mark, name and domain sit at the bottom.
+- **Touch icon.** The header's BB mark filling a 180px square in `--ink`, with no rounded corners because iOS rounds them.
+
+The alt text is `site.og.homeAlt` and `site.og.caseStudyAlt(title)`.
 
 ## Not yet built
 

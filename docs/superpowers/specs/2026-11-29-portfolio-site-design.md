@@ -108,9 +108,9 @@ From Brian's plan, unchanged unless noted.
 
 **Analytics details (Claude's calls unless noted):**
 
-- The GA script loads only in the production build, and only after the page is idle or the visitor first interacts, so it stays out of the Lighthouse-measured load. The Lighthouse 95+ gate still applies with analytics switched on.
+- The GA script loads only in the production build, only on the site's own hosts, and only after the page is idle or the visitor first interacts, so it stays out of the Lighthouse-measured load. It uses the Google tag format Brian chose: the tag script and `gtag('js', …)`, with no `gtag('config', …)` command (Brian's decision). Local builds, tests and Lighthouse CI run on `localhost`, where the tag never loads, so the Lighthouse 95+ gate with analytics switched on is checked once against the live site at launch.
 - The measurement ID lives in `content/site.ts`. With no ID set, no analytics code is emitted.
-- Page views only, plus three events: résumé download, email copy or click, and outbound clicks to LinkedIn and GitHub. These answer the question the site exists for: did a visitor take a hiring action.
+- Page views only, plus three events: `resume_download`, `contact_email` (a click or a copy) and `profile_click` (LinkedIn or GitHub), each with the placement it came from (header, hero or footer). These answer the question the site exists for: did a visitor take a hiring action.
 - No cookie banner. GA sets first-party cookies, and visitors from the EU or UK strictly require consent before that. The audience is US recruiters, so this is accepted as a known gap and stated in the README. Brian has agreed to this.
 - The JavaScript budget counts first-party code only. The GA script is third-party and excluded from the cap.
 - Tests must not send real analytics hits.
@@ -137,13 +137,13 @@ Astro was considered in the original plan and rejected: Next.js is the hiring si
 ## Project layout
 
 ```
-app/          layout, home page, work/[slug], opengraph-image, sitemap, robots
+app/          layout, home page, work/[slug], sitemap, robots
 components/   Header, Hero, WorkCard, StatCard, About, Skills, Footer, Button,
               ThemeToggle, EmailButton, CaseStudyNav, MobileMenu
 content/      site.ts, projects.ts, stats.ts, skills.ts, work/cite-check-report.mdx
 styles/       tokens.css, globals.css
-public/       brian-byrne-resume.pdf, generated images (CNAME added in stage 5)
-scripts/      images.ts
+public/       brian-byrne-resume.pdf, generated images, link-preview cards and touch icon
+scripts/      images.ts, og.ts (link-preview cards and touch icon, rendered before the build)
 tests/        unit/, e2e/
 docs/         superpowers/specs/ (this file), superpowers/plans/ (one per stage),
               design.md (written description of the design, no private images)

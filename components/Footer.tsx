@@ -1,4 +1,5 @@
 import { site } from '../content/site';
+import { analyticsAttributes } from '../lib/analytics';
 import { LinkButton } from './Button';
 import { EmailButton } from './EmailButton';
 import { DownloadIcon } from './icons';
@@ -19,20 +20,43 @@ export function Footer() {
             copied={email.copied}
             copiedAnnouncement={email.copiedAnnouncement}
             failedAnnouncement={email.failedAnnouncement}
+            linkAttributes={analyticsAttributes(
+              { name: 'contact_email', method: 'link' },
+              'footer',
+            )}
+            copyAttributes={analyticsAttributes(
+              { name: 'contact_email', method: 'copy' },
+              'footer',
+            )}
           />
           <LinkButton
             className={styles.action}
             href={resume.href}
             icon={<DownloadIcon />}
             download
+            {...analyticsAttributes({ name: 'resume_download' }, 'footer')}
           >
             <span className={styles.long}>{resume.footerLabel}</span>
             <span className={styles.short}>{resume.label}</span>
           </LinkButton>
-          <LinkButton className={styles.action} href={links.linkedin.href}>
+          <LinkButton
+            className={styles.action}
+            href={links.linkedin.href}
+            {...analyticsAttributes(
+              { name: 'profile_click', profile: 'linkedin' },
+              'footer',
+            )}
+          >
             {links.linkedin.label}
           </LinkButton>
-          <LinkButton className={styles.action} href={links.github.href}>
+          <LinkButton
+            className={styles.action}
+            href={links.github.href}
+            {...analyticsAttributes(
+              { name: 'profile_click', profile: 'github' },
+              'footer',
+            )}
+          >
             <span className={styles.long}>{links.github.label}</span>
             <span className={styles.short}>{links.github.shortLabel}</span>
           </LinkButton>

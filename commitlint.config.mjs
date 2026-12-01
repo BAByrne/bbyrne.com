@@ -1,3 +1,6 @@
-const config = { extends: ['@commitlint/config-conventional'] };
+const config = {
+  extends: ['@commitlint/config-conventional'],
+  ignores: [(message) => /^Signed-off-by: dependabot\[bot\]/m.test(message)],
+};
 
 export default config;
